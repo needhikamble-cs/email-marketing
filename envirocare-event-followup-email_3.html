@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Envirocare Labs event follow-up email</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    padding:0;
+    background:#eceef2;
+    font-family:'Montserrat',Arial,sans-serif;
+    color:#333;
+  }
+  .draft-banner{
+    background:#fff3cd;
+    color:#7a5b00;
+    text-align:center;
+    font-family:'Montserrat',Arial,sans-serif;
+    font-size:13px;
+    font-weight:600;
+    padding:10px;
+    letter-spacing:.02em;
+  }
+  .email-wrap{
+    max-width:640px;
+    margin:24px auto 60px;
+    background:#ffffff;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:500;
+    margin:0;
+  }
+  p{
+    margin:0 0 16px;
+    font-size:15px;
+    line-height:1.6;
+    color:#333;
+  }
+  a{color:#2d4891;}
+
+  /* header */
+  .header{
+    background:#2d4891;
+    padding:28px 24px;
+    text-align:center;
+  }
+  .logo-mark{
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+  }
+  .logo-ring{
+    width:56px;height:56px;border-radius:50%;
+    background:#ffffff;
+    border:2px solid #64aa53;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .logo-text-wrap{text-align:left;}
+  .logo-word{
+    font-family:'Fraunces',Georgia,serif;
+    font-size:26px;
+    color:#ffffff;
+    font-weight:500;
+    line-height:1;
+  }
+  .logo-word span{color:#64aa53;}
+  .logo-tagline{
+    font-family:'Montserrat',Arial,sans-serif;
+    font-size:11px;
+    color:#ffffff;
+    letter-spacing:.06em;
+    margin-top:2px;
+  }
+
+  /* body copy */
+  .content{padding:28px 24px 8px;}
+  .greeting{
+    font-family:'Fraunces',Georgia,serif;
+    font-size:22px;
+    color:#2d4891;
+    margin-bottom:18px;
+  }
+
+  /* section banner */
+  .banner{
+    background:#2d4891;
+    color:#ffffff;
+    text-align:center;
+    padding:16px 20px;
+    font-family:'Fraunces',Georgia,serif;
+    font-size:20px;
+    font-weight:500;
+  }
+
+  /* blog cards */
+  .blog-section{padding:28px 24px;}
+  .blog-grid{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    justify-content:space-between;
+  }
+  .blog-card{
+    width:31%;
+    min-width:150px;
+    text-align:center;
+  }
+  .blog-image-placeholder{
+    width:100%;
+    height:90px;
+    background:#f0f1f4;
+    border:1px dashed #b9bec9;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:11px;
+    color:#8a8f99;
+    margin-bottom:12px;
+  }
+  .blog-title{
+    font-size:13px;
+    font-weight:600;
+    color:#222;
+    line-height:1.4;
+    margin-bottom:14px;
+    min-height:54px;
+  }
+  .btn-green{
+    display:inline-block;
+    background:#64aa53;
+    color:#ffffff !important;
+    text-decoration:none;
+    font-weight:600;
+    font-size:13px;
+    padding:10px 22px;
+    border-radius:24px;
+  }
+
+  /* services / ruler */
+  .services-section{padding:32px 24px 20px;text-align:center;}
+  .ruler{
+    height:16px;
+    background-image:repeating-linear-gradient(to right, #2d4891 0 1px, transparent 1px 12.5%);
+    background-position:top;
+    border-top:2px solid #2d4891;
+    margin:0 6% 0;
+    position:relative;
+  }
+  .service-row{
+    display:flex;
+    justify-content:space-between;
+    margin:0 2%;
+  }
+  .service-item{width:23%;text-align:center;}
+  .service-drop{
+    width:2px;height:22px;background:#2d4891;
+    margin:0 auto;
+  }
+  .service-circle{
+    width:88px;height:88px;border-radius:50%;
+    margin:0 auto 10px;
+    display:flex;align-items:center;justify-content:center;
+    border:4px solid;
+  }
+  .service-circle.food{border-color:#64aa53;background:#eaf3e8;}
+  .service-circle.water{border-color:#2d4891;background:#e9ecf6;}
+  .service-circle.env{border-color:#64aa53;background:#eaf3e8;}
+  .service-circle.consumer{border-color:#2d4891;background:#e9ecf6;}
+  .service-label{
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    color:#ffffff;
+    padding:6px 4px;
+    border-radius:12px;
+  }
+  .service-label.navy{background:#2d4891;}
+  .service-label.green{background:#64aa53;}
+  .explore-btn-wrap{margin-top:26px;}
+
+  /* about us stats */
+  .about-section{padding:32px 24px;}
+  .stat-box{
+    border:1px solid #dcdcdc;
+    padding:24px 16px;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .stat-item{width:22%;min-width:120px;text-align:center;}
+  .stat-hex{
+    width:56px;height:56px;
+    margin:0 auto 10px;
+    clip-path:polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:11px;font-weight:700;
+  }
+  .stat-hex.navy{background:#2d4891;}
+  .stat-hex.green{background:#64aa53;}
+  .stat-text{font-size:12px;font-weight:600;color:#222;line-height:1.4;}
+
+  /* accreditation */
+  .accred-section{padding:32px 24px;}
+  .accred-row{
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;
+    text-align:center;margin-bottom:26px;
+  }
+  .accred-col{width:30%;min-width:150px;}
+  .badge-placeholder{
+    height:70px;
+    border:1px dashed #b9bec9;
+    background:#f0f1f4;
+    display:flex;align-items:center;justify-content:center;
+    font-size:10px;color:#8a8f99;
+    margin-bottom:8px;
+    padding:4px;
+  }
+  .accred-label{font-size:13px;font-weight:700;color:#222;}
+  .logos-row{
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+  }
+  .logo-chip{
+    width:80px;height:56px;
+    border:1px dashed #b9bec9;
+    background:#f0f1f4;
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;
+    font-size:9px;color:#6a6f79;
+    line-height:1.2;
+    padding:4px;
+  }
+
+  /* signature */
+  .signature-section{padding:28px 24px 10px;}
+  .sig-row{display:flex;gap:20px;flex-wrap:wrap;}
+  .sig-left{width:44%;min-width:210px;display:flex;gap:14px;}
+  .sig-divider{width:1px;background:#dcdcdc;}
+  .sig-right{width:48%;min-width:220px;}
+  .avatar-placeholder{
+    width:64px;height:64px;border-radius:50%;
+    background:#f0f1f4;
+    border:2px solid #2d4891;
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:700;color:#2d4891;
+    flex-shrink:0;
+  }
+  .sig-name{font-weight:700;color:#2d4891;font-size:15px;margin-bottom:2px;}
+  .sig-role{font-size:12px;color:#5a5a5a;margin-bottom:6px;}
+  .sig-line{font-size:12px;color:#333;margin-bottom:3px;}
+  .sig-icons{margin-top:8px;display:flex;gap:6px;}
+  .icon-sq{
+    width:22px;height:22px;border-radius:5px;
+    background:#2d4891;
+    display:inline-block;
+  }
+  .co-name{font-weight:700;color:#64aa53;font-family:'Fraunces',Georgia,serif;font-size:16px;margin-bottom:6px;}
+  .co-line{font-size:12px;color:#333;margin-bottom:6px;line-height:1.5;}
+
+  .legal-note{
+    font-size:11px;color:#2d4891;line-height:1.6;
+    border-top:1px solid #dcdcdc;
+    padding:16px 24px 4px;
+  }
+
+  /* footer */
+  .footer{
+    background:#2d4891;
+    color:#ffffff;
+    text-align:center;
+    padding:26px 24px 30px;
+  }
+  .footer h3{font-size:15px;font-weight:600;font-family:'Montserrat',Arial,sans-serif;margin-bottom:14px;}
+  .footer-icons{display:flex;justify-content:center;gap:10px;margin-bottom:18px;}
+  .footer-icon{
+    width:30px;height:30px;border-radius:50%;
+    border:1px solid #ffffff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;
+  }
+  .footer p{color:#ffffff;font-size:12px;margin-bottom:6px;}
+  .footer a{color:#ffffff;text-decoration:underline;}
+
+  @media (max-width:480px){
+    .blog-card{width:100%;}
+    .sig-left,.sig-right{width:100%;}
+    .sig-divider{display:none;}
+    .stat-item{width:45%;}
+    .accred-col{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<div class="email-wrap">
+
+  <!-- header -->
+  <div class="header">
+    <img src="https://envirocarelabs.com/wp-content/uploads/2026/08/Test-with-trust-envirocare.png" alt="Envirocare Labs - Test with trust" style="max-width:320px;width:80%;height:auto;display:block;margin:0 auto;">
+  </div>
+
+  <!-- greeting + intro copy -->
+  <div class="content">
+    <div class="greeting">Dear {{Client name}},</div>
+
+    <p>It was a pleasure meeting you at the <strong>Afro World Agri Food International 2026, Kenya.</strong> We sincerely appreciate the opportunity to connect and share insights.</p>
+
+    <p>At Envirocare Labs, we take pride in being an independent, third-party testing and inspection laboratory dedicated to pioneering advancements in food testing while upholding the highest standards of quality and safety.</p>
+
+    <p>As an <strong>NABL-accredited laboratory</strong>, we offer comprehensive testing solutions across <strong>food, water, environment,</strong> and <strong>consumer products</strong> to empower businesses with reliable and accurate results.</p>
+
+    <p>We look forward to the possibility of collaborating with you and supporting your quality assurance and compliance needs.</p>
+  </div>
+
+  <!-- blogs -->
+  <div class="banner">Read our latest blogs</div>
+  <div class="blog-section">
+    <div class="blog-grid">
+      <div class="blog-card">
+        <img src="https://envirocarelabs.com/wp-content/uploads/2026/08/Website-Blog-Images-2026-08-24T171031.356.jpg" alt="Organic food testing in India" style="width:100%;height:90px;object-fit:cover;display:block;margin-bottom:12px;">
+        <div class="blog-title">Organic food testing in India: the key to authentic and safe organic food products</div>
+        <a href="https://envirocarelabs.com/importance-of-organic-food-testing/" class="btn-green">Read more!</a>
+      </div>
+      <div class="blog-card">
+        <img src="https://envirocarelabs.com/wp-content/uploads/2026/08/Website-Blog-Images-2026-08-24T171105.205.jpg" alt="IQA approved lab for Indonesia export testing" style="width:100%;height:90px;object-fit:cover;display:block;margin-bottom:12px;">
+        <div class="blog-title">IQA approved lab for Indonesia export testing: everything Indian exporters need to know</div>
+        <a href="https://envirocarelabs.com/iqa-approved-lab-for-indian-exporters-to-indonesia/" class="btn-green">Read more!</a>
+      </div>
+      <div class="blog-card">
+        <img src="https://envirocarelabs.com/wp-content/uploads/2026/08/Website-Blog-Images-2026-08-24T171207.147.jpg" alt="Artificial ripening of fruits and vegetables" style="width:100%;height:90px;object-fit:cover;display:block;margin-bottom:12px;">
+        <div class="blog-title">Artificial ripening of fruits &amp; vegetables: health hazards and regulations</div>
+        <a href="https://envirocarelabs.com/artificial-ripening-of-fruits-importance/" class="btn-green">Read more!</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- our services -->
+  <div class="banner">Our services</div>
+  <div class="services-section" style="padding:0;">
+    <img src="https://envirocarelabs.com/wp-content/uploads/2026/08/EGA-LinkedIn-Cover-.png" alt="Our services - food, water, environment, consumer products" style="width:100%;height:auto;display:block;">
+    <div class="explore-btn-wrap" style="padding:26px 24px;">
+      <a href="https://envirocarelabs.com/" class="btn-green" style="padding:12px 30px;font-size:14px;">Explore our services</a>
+    </div>
+  </div>
+
+  <!-- about us -->
+  <div class="banner">About us</div>
+  <div class="about-section" style="padding:0;">
+    <img src="https://envirocarelabs.com/wp-content/uploads/2026/08/EGA-LinkedIn-Cover-6.jpg" alt="About Envirocare Labs - 47+ years of excellence, 22,000+ testing parameters, 2 labs, 4000+ happy clientele" style="width:100%;height:auto;display:block;">
+  </div>
+
+  <!-- accreditation -->
+  <div class="banner">Accreditation and recognitions</div>
+  <div class="accred-section" style="padding:0;">
+    <img src="https://envirocarelabs.com/wp-content/uploads/2026/08/Logo-2.jpg" alt="Envirocare Labs accreditation, recognition, membership and certification logos" style="width:100%;height:auto;display:block;">
+  </div>
+
+  <!-- signature -->
+  <div class="signature-section" style="padding:20px 24px 10px;">
+    <img src="https://envirocarelabs.com/wp-content/uploads/2026/08/Dinkar-Sir-Email-Signature.png" alt="Dinkar Pange, Sr. Executive Sales, Envirocare Labs - email signature" style="max-width:100%;height:auto;display:block;">
+  </div>
+
+  <!-- footer -->
+  <div class="footer">
+    <h3>Follow us on</h3>
+    <div class="footer-icons">
+      <a href="https://www.facebook.com/envirofoodlabs/" class="footer-icon" style="text-decoration:none;color:#ffffff;">f</a>
+      <a href="https://www.linkedin.com/company/envirocare-labs-pvt-ltd" class="footer-icon" style="text-decoration:none;color:#ffffff;">in</a>
+      <a href="https://www.instagram.com/envirocarelabs?utm_medium=copy_link" class="footer-icon" style="text-decoration:none;color:#ffffff;">ig</a>
+      <a href="https://www.youtube.com/channel/UCg3PO5ylYGIhWy5nVETliCQ" class="footer-icon" style="text-decoration:none;color:#ffffff;">yt</a>
+    </div>
+    <p>You are receiving this email as you signed up for our newsletters.</p>
+    <p>Want to change how you receive these emails?</p>
+    <p>You can <a href="#">unsubscribe</a> or <a href="#">update your preferences</a></p>
+  </div>
+
+</div>
+</body>
+</html>

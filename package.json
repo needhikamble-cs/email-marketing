@@ -1,0 +1,48 @@
+{
+  "name": "envirocare-email-campaign",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bulk personalised HTML email sender for Envirocare Labs client campaigns",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "make-test-sheet": "node scripts/make-test-sheet.mjs",
+    "test:auth": "node scripts/auth-test.mjs",
+    "test:blocks": "node scripts/blocks-test.mjs",
+    "test:tracking": "node scripts/tracking-test.mjs",
+    "test:devmode-e2e": "node --env-file=.env.local scripts/devmode-e2e-test.mjs",
+    "test:tracking-e2e": "node --env-file=.env.local scripts/tracking-e2e-test.mjs",
+    "probe:smtp": "node --env-file=.env.local scripts/probe-smtp.mjs",
+    "test:smoke": "node --env-file=.env.local scripts/smoke-test.mjs",
+    "test:engine": "node --env-file=.env.local scripts/send-engine-test.mjs",
+    "migrate:data": "node --env-file=.env.local scripts/migrate-data-to-mongo.mjs",
+    "test:categories": "node --env-file=.env.local scripts/categories-test.mjs",
+    "test:lists": "node scripts/lists-test.mjs",
+    "test:lists-e2e": "node --env-file=.env.local scripts/lists-e2e-test.mjs"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "html-to-text": "^9.0.5",
+    "mongodb": "^7.10.0",
+    "next": "^15.5.4",
+    "next-auth": "^5.0.0-beta.32",
+    "nodemailer": "^7.0.6",
+    "papaparse": "^5.5.3",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "zod": "^4.1.11"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.13",
+    "@types/html-to-text": "^9.0.4",
+    "@types/node": "^24.5.2",
+    "@types/nodemailer": "^7.0.1",
+    "@types/papaparse": "^5.3.16",
+    "@types/react": "^19.1.13",
+    "@types/react-dom": "^19.1.9",
+    "tailwindcss": "^4.1.13",
+    "typescript": "^5.9.2"
+  }
+}

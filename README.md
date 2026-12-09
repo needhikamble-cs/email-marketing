@@ -136,6 +136,84 @@ Open **Contacts** to keep client lists you reuse, so urgent mail does not need a
   a file you can also save it as a list from that step.
 - A list holds up to 20,000 contacts. Editing a list does not change campaigns already sent.
 
+### Contact topics (called categories in the database)
+
+Topics (Clients, Candidates, Employees, HR, Vendors, Marketing, plus your own) group contacts across
+all lists. A contact can have several. Everything is stored in MongoDB.
+
+- **Manage:** Contacts > **Manage Topics** (also the **+** menu > Add topic). Add a topic with a short
+  description, edit or delete any topic, including the six starter ones (they are created once and never
+  come back after deletion). Deleting a topic only removes the label; no contact or list is deleted.
+  The "N contacts" link opens All Contacts filtered to that topic.
+- **Assign:** pick topics when importing a file (every contact in it gets them), edit one
+  contact's topics on the list page, or tick contacts on All Contacts and use **Add topic / Remove topic**.
+  Contacts saved before this feature simply have no category until you add one.
+- **Filter:** use **Associated Topics** in the All Contacts filter panel to see those contacts from every list, or use
+  **Filter by topic** inside one list. **No topic** shows contacts with none.
+- **Campaigns:** in the Recipients step choose **By topic** and tick one or more. Contacts from all
+  lists are combined into one recipient set. Repeated addresses, invalid addresses, do-not-send
+  addresses and people who unsubscribed are left out, and the counts are shown. If lists use different
+  column names, the address goes in one column and the other columns are merged. The recipients are
+  rebuilt each time the draft is opened, so new unsubscribes are picked up. The send checks the
+  do-not-send list again.
+- Test with `npm run test:categories` against a throw-away database (see the header of
+  `scripts/categories-test.mjs`). It refuses to run unless `MONGODB_DB` contains "test".
+
+### Contacts screens (Zoho-style layout)
+
+The Contacts area follows the Zoho Campaigns layout: a left rail (Campaigns, Contacts, Templates, Reports),
+with **All Contacts**, **Manage Lists** and **Manage Topics** under Contacts.
+
+- **All Contacts** (`/contacts`): views (Marketing Contacts, Not in any list, Unsubscribed, Invalid address),
+  filters (owner, tags, topics, activity from sent campaigns, list), search, sortable columns, a column chooser,
+  rows per page, and selection actions (add to list, add/remove topic, delete contacts not in a list).
+  **More > Export contacts** downloads a CSV of what the filters show (`GET /api/contacts/export`).
+  Email addresses are masked by default; **Display settings > Show full email addresses** reveals them for the visit.
+- Company, first name, last name and mobile are read from each list's own headers by name (for example
+  "Organisation", "Phone No."). A header that is not recognised shows "--".
+- **Manage Lists** (`/contacts/lists`) keeps every earlier feature in the new layout. **Manage Topics** is `/contacts/topics`.
+- The shell has a **+** menu, search, settings (sender profiles, do-not-send, send logs, users), favourite pages
+  (saved in the browser) and the account menu.
+
+### Manage lists (Contacts > Manage lists)
+
+A Zoho Campaigns-style page for organising lists. Everything is stored in MongoDB and calculated on
+the server; nothing is kept in the browser.
+
+- **Create list:** name (must be unique in the account), description, owner, optional tags, and where
+  the contacts come from: start empty, import a .xlsx/.csv, or copy from existing lists. The new list
+  shows at once with its real contact count. Edit it later from the row menu or the list page.
+- **Each row** shows name and count, e.g. `Marketing Contacts (150)`, the created date and time
+  (`09-Dec-2026 10:30 AM`, India time), owner and tags. Click it to open the list's contacts.
+- **Filter by:** List owner (several at once; "Unassigned" for older lists), Form opt-in, Created
+  date (Today, Last 7 / 30 / 90 days, or a custom start and end date, both included). Filters combine
+  with search (name, description, owner, tag) and with each other. **Clear filters** resets them.
+- **Form opt-in:** this app has no signup forms and no double opt-in, so those statuses are not
+  offered. The only real consent state is unsubscribe, so the filter is "Fully subscribed" or "Has
+  unsubscribed contacts".
+- **Sort:** Recently created, Oldest created, Name A-Z, Name Z-A, Most contacts, Least contacts,
+  Recently updated.
+- **Favourites:** the heart marks a list as a favourite for you only. The folder menu next to the
+  heading switches between All lists, My lists, Favourites and tags.
+- **Select and bulk:** tick lists (also across pages: "Select all N lists matching your filters").
+  Delete selected, Export selected (CSV of the lists), Update details (description, add or remove
+  tags) and Change owner. Lists you may not change are skipped and counted in the message.
+- **Deleting a list keeps its contacts.** They stay in the database, show on **All contacts** as
+  "Not in any list", and are never mailed until you add them to a list. Only the tick-box "Also
+  permanently delete the contacts" (or deleting them from All contacts) removes them.
+- **List page:** description, owner, tags, created, last updated and total; add, edit, remove, import
+  (columns matched by name, new columns added), add from existing contacts, copy to another list,
+  search, filter by category, export. A contact can be in several lists; each list keeps its own copy.
+- **Who can change what:** administrators can change any list. Otherwise only the owner can (older
+  lists with no owner stay open to all staff). Staff can create lists only for themselves; an
+  administrator can create for or reassign to any active user. Everyone can see every list.
+- **Account:** lists carry an `ACCOUNT_ID` (default `default`) and every query is limited to it. This
+  is a single-company app, so there is one account unless you set a different value.
+- Test with `npm run test:lists` (offline rules) and `npm run test:lists-e2e` (real server and
+  database, real sign-ins; see the header of `scripts/lists-e2e-test.mjs`). The second one drops its
+  database when it finishes and refuses to run unless `MONGODB_DB` contains "test".
+
+
 ---
 
 ## Sending a campaign
@@ -191,8 +269,8 @@ repeated addresses anyway" when the repeats are deliberate — for example sever
 to your own address.
 
 Addresses on the **Do-not-send** list are skipped on every campaign, and the skip is written to the
-log as evidence the request was honoured. There is no unsubscribe link (the app has no public URL);
-put a line in the footer asking clients to reply UNSUBSCRIBE, and add those addresses to the list.
+log as evidence the request was honoured. Anyone who clicks the unsubscribe link in an email is added
+to this list automatically (see "Tracking, unsubscribe, bounces and reports" below).
 
 ---
 
@@ -206,21 +284,33 @@ A left sidebar (Campaigns, Templates, Contacts, Reports, then Settings: Sender p
 
 ## Tracking, unsubscribe, bounces and reports
 
-**Set `PUBLIC_BASE_URL`** in `.env.local` to the public https address of the server. Sending is blocked without it, because open, click and unsubscribe links must point somewhere recipients can reach.
+**Set `PUBLIC_BASE_URL`** in `.env.local` to the public **https** address of the server. Real campaign sends are **blocked** while it is empty, `localhost`, a private address (such as 192.168.x.x) or plain `http`, because open, click and unsubscribe links would not work for recipients. Test emails are still allowed.
 
-- **Opens:** a 1x1 image with a unique address per recipient. **Clicks:** links are rewritten to go through the app first. The redirect target is signed, so it cannot be used to send people to other sites.
-- **Unsubscribe:** every email gets a footer link (or put `{{Unsubscribe URL}}` in your template to place it yourself) and the `List-Unsubscribe` headers. The page asks the person to confirm. Confirming adds the address to Do-not-send. Opening the page alone changes nothing.
+- **Opens:** a 1x1 image with a unique address per recipient. The first open and its time are stored, and later opens add to the total. **Clicks:** links are rewritten to go through the app first; the clicked address and time are stored, then the person is sent on. The redirect target is signed, so it cannot be used to send people to other sites.
+- **Scanners and bots:** company mail filters often open every link and image the moment an email arrives. These hits are recognised by their browser signature, stored for reference, and left out of the counts. The report says how many were left out. Scanners that pretend to be a normal browser, and Apple Mail Privacy Protection, cannot be told apart.
+- **Unsubscribe:** every email gets a footer link (or put `{{Unsubscribe URL}}` in your template) plus the `List-Unsubscribe` and one-click headers. Each link holds a long random token that belongs to one recipient and one email. It expires after 365 days (change with `UNSUBSCRIBE_LINK_DAYS`; 0 = never). The page shows the Envirocare Labs layout, needs no login, and has three states: *You are unsubscribed*, *You are already unsubscribed*, and *This unsubscribe link is invalid or has expired*. The email address is shown masked. **Opening the page changes nothing**; only the button (or a mail app's one-click request) does, so link scanners cannot unsubscribe anyone. Confirming adds the address to Do-not-send, marks the contact `subscriptionStatus: unsubscribed` and stores the time. Every later campaign skips it.
 - **Tracking switch:** each campaign has "Track opens and clicks" in Setup. Unsubscribe links are always added.
-- **Honest numbers:**
-  - *Sent* = the mail server accepted it. It is not proof of delivery.
-  - *Delivered* = accepted, no bounce seen, and either opened or clicked, or `BOUNCE_WAIT_MINUTES` have passed. If bounce reading is not set up, it is shown as unverified.
-  - *Opened* can be too high. Apple Mail Privacy Protection and security scanners load images automatically. Clicks are more reliable.
-  - Percentages are of Sent.
-- **Bounces:** the app reads the bounce mailbox through Microsoft Graph every `BOUNCE_POLL_MINUTES`, and there is a "Check for bounces now" button on the report. Addresses that do not exist (permanent failure) go to Do-not-send automatically. Blocks (5.7.x) and full mailboxes never do.
-- **Reports:** sidebar link "Reports". Open a campaign for cards, funnel, timeline, top links, and the recipient table with status filters and CSV export.
-- Campaigns sent before this step have no tracking data.
+- **What the report numbers mean:**
+  - *Sent* = the mail server accepted the message. It is not proof of delivery.
+  - *Delivered* = the recipient's mail server accepted the message **and it has not bounced**. If a bounce is read later, that message is taken out of Delivered. A delivery receipt (DSN) from the mail system, or an open or click, is extra proof; the report shows how many Delivered messages also have a receipt. Time passing is never used.
+  - *Opened* and *Clicked* count each recipient once (unique). The small "total" figure counts every event. A click also counts as an open.
+  - *Bounced* is split into hard (address does not exist) and soft (mailbox full, temporary). *Unsubscribed* is unique recipients.
+  - Every percentage is out of **Sent**, so the six figures can be compared directly.
+  - *Opened* can still be too high or too low (image blocking, Apple Mail Privacy Protection). Clicks are more reliable.
+- **Delivery receipts and bounces:** Office 365 offers no live notification (webhook) for delivery. The app asks for delivery status notifications (DSN) when it sends, and Exchange mails the receipts and bounce messages back to the sending mailbox. The app reads that mailbox through Microsoft Graph every `BOUNCE_POLL_MINUTES`, matches each message to the email it sent, and records it once. There is a "Check for bounces now" button on the report. Addresses that do not exist (permanent failure) go to Do-not-send automatically. Blocks (5.7.x) and full mailboxes never do.
+  - Without the Graph settings, no bounce is ever read, so Bounced stays at 0 and a message that fails after the mail server accepts it still counts as Delivered. The report says so.
+  - Exchange does not issue a delivery receipt for every outside recipient, so "with receipt" may stay low for external clients. That does not change Delivered. `npm run probe:smtp` run against smtp.office365.com showed that the server advertises DSN.
+- **Reports:** sidebar link "Reports". The list and each campaign show Total Sent, Delivered, Opened, Clicked, Bounced and Unsubscribed with rates, plus funnel, timeline, top links, and the recipient table with status filters and CSV export.
+- Campaigns sent before this step have no delivery receipts or scanner filtering.
 
-Run the offline checks with `npm run test:tracking`.
+### Development mode (no public address yet)
+
+Real campaigns are blocked while `PUBLIC_BASE_URL` is localhost, a private address or http. To test with your own team before going public, add `ALLOW_LOCAL_BASE_URL=true` to `.env.local` and restart. The send page then shows a "Development mode" warning that you must tick. While it is on, you can send only to addresses on the **sender's own domain**; anyone else is refused, because open, click and unsubscribe links point at this computer and do not work for them. Opens, clicks and unsubscribe only work when the email is opened on this same computer. To mail clients, set `PUBLIC_BASE_URL` to the public https address and remove the line.
+
+### Testing tracking
+
+- `npm run test:tracking`: fast offline checks (no database, no server).
+- `npm run test:tracking-e2e`: full workflow (send, delivery receipt, open, click, bounce, unsubscribe, database, reports) against a fake mail server and a fake Graph mailbox, so nothing leaves your computer. Start the app on a throw-away database first. The script refuses to run unless `MONGODB_DB` contains "test", and drops that database at the end. The settings it needs are listed at the top of `scripts/tracking-e2e-test.mjs`. `GRAPH_LOGIN_BASE`, `GRAPH_API_BASE` and `ALLOW_LOCAL_BASE_URL` exist for testing only. Do not set them on the live server.
 
 ## Moving your existing data/ folder into MongoDB (one time)
 
@@ -244,7 +334,8 @@ Saved attachments are not copied (they only belonged to campaigns that were neve
 | `.env.local` | `APP_SECRET`, `MONGODB_URI` and optional defaults. Never commit. |
 | MongoDB `profiles` | Sender accounts. Passwords AES-256-GCM encrypted. |
 | MongoDB `suppression` | Do-not-send list. |
-| MongoDB `lists`, `contacts` | Saved contact lists and their contacts. |
+| MongoDB `lists`, `contacts` | Saved contact lists and their contacts (each contact holds its `categoryIds`). |
+| MongoDB `categories`, `meta` | Contact categories; a marker that the starter categories were created. |
 | MongoDB `campaigns`, `campaign_rows` | Campaign drafts and their status; uploaded recipient rows for drafts. |
 | MongoDB `templates` | Saved templates: name, subject, HTML, and design blocks for editor-built ones. |
 | MongoDB `attachments` (GridFS) | Uploaded campaign attachments. |

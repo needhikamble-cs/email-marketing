@@ -1,0 +1,172 @@
+@import 'tailwindcss';
+
+/*
+  Palette taken from the Envirocare email template itself, so the tool and the
+  mail it sends look like the same organisation.
+*/
+@theme {
+  --color-brand-50: #eef2fb;
+  --color-brand-100: #dce6f5;
+  --color-brand-200: #c9d1ea;
+  --color-brand-400: #9fb0dd;
+  --color-brand-600: #3a5aa8;
+  --color-brand-700: #2d4891;
+  --color-brand-900: #1e3167;
+
+  --color-leaf-100: #e4f0e0;
+  --color-leaf-500: #64aa53;
+  --color-leaf-600: #559246;
+  --color-leaf-700: #427436;
+
+  --color-ink-900: #22262d;
+  --color-ink-700: #3a3f48;
+  --color-ink-500: #6b7280;
+  --color-ink-400: #8b9099;
+
+  /* Sign-in pages only: forest greens and earthy neutrals. */
+  --color-forest-50: #f1f7ee;
+  --color-forest-100: #e0eedb;
+  --color-forest-200: #c3dcba;
+  --color-forest-300: #9fc791;
+  --color-forest-400: #7fb26e;
+  --color-forest-500: #64aa53;
+  --color-forest-600: #4a8a3c;
+  --color-forest-700: #356b2e;
+  --color-forest-800: #264f24;
+  --color-forest-900: #173319;
+  --color-forest-950: #0f2411;
+  --color-sand-50: #faf7f0;
+  --color-sand-100: #f3ede0;
+  --color-sand-200: #e6dcc6;
+  --color-clay-500: #a8794f;
+  --color-bark-700: #5a4632;
+  --color-bark-900: #3b2e22;
+
+  --color-shell: #eef0f4;
+  --color-hairline: #dfe3ec;
+
+  /*
+    Zoho Campaigns look (shell, Contacts, Lists, Topics). Colours were sampled from the reference
+    screenshots. Lato is the closest freely available match to the reference typeface.
+  */
+  --color-zc-orange: #fd7552;
+  --color-zc-orange-hover: #f05f38;
+  --color-zc-orange-soft: #fff1ea;
+  --color-zc-plus: #ff691d;
+  --color-zc-title: #ff7a04;
+  --color-zc-blue: #349dee;
+  --color-zc-link: #3b9de8;
+  --color-zc-rail: #162636;
+  --color-zc-rail-dark: #011323;
+  --color-zc-text: #141414;
+  --color-zc-text-2: #444444;
+  --color-zc-muted: #878787;
+  --color-zc-line: #e0e0e0;
+  --color-zc-line-2: #ececec;
+  --color-zc-hairline: #f0f0f0;
+  --color-zc-hover: #f6f6f6;
+  --color-zc-chip: #e8eff3;
+  --color-zc-note: #fdfdf8;
+  --color-zc-note-line: #f1f1da;
+  --font-zoho: 'Lato', 'Segoe UI', Helvetica, Arial, sans-serif;
+
+  --font-sans: 'Montserrat', 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+}
+
+html,
+body {
+  background-color: var(--color-shell);
+  color: var(--color-ink-700);
+  font-family: var(--font-sans);
+}
+
+/* Tabular figures keep the live progress counters from jittering as they tick. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sign-in pages: a slow, gentle leaf sway. Switched off for people who prefer less motion. */
+@keyframes leaf-sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+.leaf-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: leaf-sway 8s ease-in-out infinite;
+}
+.leaf-sway-slow {
+  animation-duration: 12s;
+  animation-delay: -4s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaf-sway {
+    animation: none;
+  }
+}
+
+/* Sign-in pages: green focus outline; the text fields show their own green ring instead. */
+.login-scope :where(button, a):focus-visible {
+  outline-color: var(--color-forest-700);
+}
+.login-scope input:focus-visible {
+  outline: none;
+}
+
+/* Utility: a focus ring consistent with the brand rather than the browser default. */
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-brand-700);
+  outline-offset: 2px;
+}
+
+/* Zoho-style checkbox and radio: a grey outlined box that fills blue with a white tick. */
+input[type='checkbox'].zc-check,
+input[type='radio'].zc-check {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid #818181;
+  background-color: #fff;
+  background-repeat: no-repeat;
+  background-position: center;
+  cursor: pointer;
+}
+input[type='checkbox'].zc-check {
+  border-radius: 3px;
+}
+input[type='radio'].zc-check {
+  border-radius: 50%;
+}
+input[type='checkbox'].zc-check:checked {
+  border-color: var(--color-zc-blue);
+  background-color: var(--color-zc-blue);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 14px;
+}
+input[type='checkbox'].zc-check:indeterminate {
+  border-color: var(--color-zc-blue);
+  background-color: var(--color-zc-blue);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8h8' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: 14px;
+}
+input[type='radio'].zc-check:checked {
+  border-color: var(--color-zc-blue);
+  background-color: #fff;
+  background-image: radial-gradient(circle, var(--color-zc-blue) 0 4.5px, transparent 5px);
+}
+input.zc-check:focus-visible {
+  outline: 2px solid var(--color-zc-blue);
+  outline-offset: 2px;
+}
+.zc-scroll {
+  scrollbar-width: thin;
+}
