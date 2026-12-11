@@ -13,7 +13,7 @@ import { ZIcon, ZP } from './icons'
 export type ZVariant = 'primary' | 'outline' | 'ghost' | 'danger'
 
 const Z_BASE =
-  'inline-flex h-[35px] items-center justify-center gap-1.5 rounded-[3px] px-4 text-[14px] whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex h-[35px] items-center justify-center gap-1.5 rounded-lg px-4 text-[14px] whitespace-nowrap transition-all duration-200 hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0'
 const Z_VARIANT: Record<ZVariant, string> = {
   primary: 'bg-zc-orange text-white hover:bg-zc-orange-hover',
   outline: 'border border-zc-orange bg-white px-[14px] text-zc-orange hover:bg-zc-orange-soft',
@@ -143,7 +143,7 @@ export function PageHeader({
         {favourite && <FavouriteToggle title={titleText} />}
       </div>
       <div className={`flex flex-wrap items-center justify-between gap-3 border-b border-zc-hairline px-5 ${compact ? 'min-h-[48px] pb-[9px]' : 'min-h-[51px] pb-2'}`}>
-        <div className={`leading-none text-zc-text ${titleSize === 20 ? 'text-[20px]' : 'text-[22px]'}`}>{title}</div>
+        <div className={`leading-none font-bold tracking-tight text-zc-text ${titleSize === 20 ? 'text-[20px]' : 'text-[22px]'}`}>{title}</div>
         {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
       </div>
     </header>
@@ -218,7 +218,7 @@ export function ChipSelect({
   return (
     <div ref={ref} className="relative">
       <div
-        className="flex min-h-[73px] cursor-pointer flex-wrap content-start items-start gap-2 rounded-[3px] border border-zc-line p-2.5"
+        className="flex min-h-[73px] cursor-pointer flex-wrap content-start items-start gap-2 rounded-lg border border-zc-line p-2.5"
         onClick={() => setOpen(true)}
       >
         {value.map((id) => (
@@ -252,7 +252,7 @@ export function ChipSelect({
         </button>
       </div>
       {open && (
-        <ul role="listbox" aria-label={ariaLabel} className="zc-scroll absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-[3px] border border-zc-line bg-white py-1 shadow-lg">
+        <ul role="listbox" aria-label={ariaLabel} className="zc-scroll absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-zc-line bg-white py-1 shadow-lg">
           {left.length === 0 && <li className="px-3 py-2 text-[14px] text-zc-muted">{options.length === 0 ? emptyText : 'Everything is already chosen.'}</li>}
           {left.map((o) => (
             <li key={o.id} role="option" aria-selected={false}>
@@ -301,20 +301,20 @@ export function Pager({
         {from.toLocaleString('en-IN')}–{to.toLocaleString('en-IN')} of {total.toLocaleString('en-IN')} {noun}
       </span>
       <div className="flex items-center gap-1">
-        <button type="button" className="rounded-[3px] px-3 py-1 hover:bg-zc-hover disabled:opacity-40" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+        <button type="button" className="rounded-lg px-3 py-1 hover:bg-zc-hover disabled:opacity-40" disabled={page <= 1} onClick={() => onPage(page - 1)}>
           Previous
         </button>
         <span className="px-1">
           Page {page} of {pages}
         </span>
-        <button type="button" className="rounded-[3px] px-3 py-1 hover:bg-zc-hover disabled:opacity-40" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+        <button type="button" className="rounded-lg px-3 py-1 hover:bg-zc-hover disabled:opacity-40" disabled={page >= pages} onClick={() => onPage(page + 1)}>
           Next
         </button>
       </div>
       {onPageSize && (
         <label className="ml-auto flex items-center gap-2">
           Rows per page
-          <select className="rounded-[3px] border border-zc-line bg-white px-2 py-1" value={pageSize} onChange={(e) => onPageSize(Number(e.target.value))}>
+          <select className="rounded-lg border border-zc-line bg-white px-2 py-1" value={pageSize} onChange={(e) => onPageSize(Number(e.target.value))}>
             {[25, 50, 100].map((n) => (
               <option key={n} value={n}>
                 {n}

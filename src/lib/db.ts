@@ -62,6 +62,11 @@ export async function col<T extends Document>(name: string): Promise<Collection<
   return (await getDb()).collection<T>(name)
 }
 
+/** Files kept in the Library (images and attachments). Separate from the campaign attachment bucket. */
+export async function libraryBucket(): Promise<GridFSBucket> {
+  return new GridFSBucket(await getDb(), { bucketName: 'library' })
+}
+
 export async function attachmentBucket(): Promise<GridFSBucket> {
   return new GridFSBucket(await getDb(), { bucketName: 'attachments' })
 }
@@ -97,6 +102,14 @@ async function ensureIndexes(db: Db): Promise<void> {
     db.collection('run_logs').createIndex({ name: 1 }, { unique: true }),
     db.collection('users').createIndex({ id: 1 }, { unique: true }),
     db.collection('users').createIndex({ email: 1 }, { unique: true }),
+    db.collection('library_assets').createIndex({ id: 1 }, { unique: true }),
+    db.collection('library_assets').createIndex({ kind: 1, createdAt: -1 }),
+    db.collection('library_folders').createIndex({ id: 1 }, { unique: true }),
+    db.collection('library_folders').createIndex({ kind: 1, nameKey: 1 }, { unique: true }),
+    db.collection('template_categories').createIndex({ id: 1 }, { unique: true }),
+    db.collection('template_categories').createIndex({ nameKey: 1 }, { unique: true }),
+    db.collection('workflow_templates').createIndex({ id: 1 }, { unique: true }),
+    db.collection('form_templates').createIndex({ id: 1 }, { unique: true }),
   ])
   await ensureEventUniqueness(db)
 }

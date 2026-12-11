@@ -1,77 +1,99 @@
 @import 'tailwindcss';
 
 /*
-  Palette taken from the Envirocare email template itself, so the tool and the
-  mail it sends look like the same organisation.
+  Envirocare palette: forest green, emerald, teal, ice blue and white.
+  The earlier pages used the names brand-*, leaf-*, ink-* and zc-*. Those names are kept and
+  re-pointed here, so every page picks up the new look from one place.
 */
 @theme {
-  --color-brand-50: #eef2fb;
-  --color-brand-100: #dce6f5;
-  --color-brand-200: #c9d1ea;
-  --color-brand-400: #9fb0dd;
-  --color-brand-600: #3a5aa8;
-  --color-brand-700: #2d4891;
-  --color-brand-900: #1e3167;
+  --color-brand-50: #edf9f3;
+  --color-brand-100: #d8f1e6;
+  --color-brand-200: #b8e5d0;
+  --color-brand-400: #5fbf93;
+  --color-brand-600: #12875a;
+  --color-brand-700: #0d6e4a;
+  --color-brand-900: #084a33;
 
-  --color-leaf-100: #e4f0e0;
-  --color-leaf-500: #64aa53;
-  --color-leaf-600: #559246;
-  --color-leaf-700: #427436;
+  --color-leaf-100: #e1f5ea;
+  --color-leaf-500: #2fb574;
+  --color-leaf-600: #1f9a60;
+  --color-leaf-700: #17784b;
 
-  --color-ink-900: #22262d;
-  --color-ink-700: #3a3f48;
-  --color-ink-500: #6b7280;
-  --color-ink-400: #8b9099;
+  --color-ink-900: #172033;
+  --color-ink-700: #36445a;
+  --color-ink-500: #64748b;
+  --color-ink-400: #8794a8;
 
   /* Sign-in pages only: forest greens and earthy neutrals. */
-  --color-forest-50: #f1f7ee;
-  --color-forest-100: #e0eedb;
-  --color-forest-200: #c3dcba;
-  --color-forest-300: #9fc791;
-  --color-forest-400: #7fb26e;
-  --color-forest-500: #64aa53;
-  --color-forest-600: #4a8a3c;
-  --color-forest-700: #356b2e;
-  --color-forest-800: #264f24;
-  --color-forest-900: #173319;
-  --color-forest-950: #0f2411;
-  --color-sand-50: #faf7f0;
-  --color-sand-100: #f3ede0;
-  --color-sand-200: #e6dcc6;
-  --color-clay-500: #a8794f;
-  --color-bark-700: #5a4632;
-  --color-bark-900: #3b2e22;
+  --color-forest-50: #eef9f4;
+  --color-forest-100: #d9f1e7;
+  --color-forest-200: #b9e4d1;
+  --color-forest-300: #8fd0b5;
+  --color-forest-400: #5fbb97;
+  --color-forest-500: #35a67d;
+  --color-forest-600: #1f9a6e;
+  --color-forest-700: #167a58;
+  --color-forest-800: #125f46;
+  --color-forest-900: #0e4a37;
+  --color-forest-950: #0a3528;
+  --color-sand-50: #f6f8fc;
+  --color-sand-100: #eef2f8;
+  --color-sand-200: #dfe6ef;
+  --color-clay-500: #7a8bb0;
+  --color-bark-700: #4a5568;
+  --color-bark-900: #2a3342;
 
-  --color-shell: #eef0f4;
-  --color-hairline: #dfe3ec;
+  --color-shell: #f3f7fc;
+  --color-hairline: #e3e9f2;
+
+  /* Brand surfaces used by the shell and dashboard cards. */
+  --color-ice-50: #f5f9fd;
+  --color-ice-100: #e9f2fb;
+  --color-ice-200: #d6e7f7;
+  --color-emerald-500: #10a56b;
+  --color-emerald-600: #0c8a58;
+  --color-teal-500: #0e9aa7;
+  --color-teal-600: #0b7f8a;
+  /* Subtle lavender, used sparingly for the insights assistant and soft highlights. */
+  --color-lav-50: #f7f5fe;
+  --color-lav-100: #eee9fb;
+  --color-lav-200: #dfd7f6;
+  --color-lav-500: #8b7cd6;
+  --color-lav-700: #5b4ba8;
+  --color-pine-900: #072a1f;
+  --color-pine-800: #0a3b2b;
+  --color-pine-700: #0d4d37;
 
   /*
-    Zoho Campaigns look (shell, Contacts, Lists, Topics). Colours were sampled from the reference
-    screenshots. Lato is the closest freely available match to the reference typeface.
+    Shared page tokens. "zc-orange" is now the emerald action colour and "zc-blue" the teal
+    accent. The names stay so Contacts, Lists and Topics keep working untouched.
   */
-  --color-zc-orange: #fd7552;
-  --color-zc-orange-hover: #f05f38;
-  --color-zc-orange-soft: #fff1ea;
-  --color-zc-plus: #ff691d;
-  --color-zc-title: #ff7a04;
-  --color-zc-blue: #349dee;
-  --color-zc-link: #3b9de8;
-  --color-zc-rail: #162636;
-  --color-zc-rail-dark: #011323;
-  --color-zc-text: #141414;
-  --color-zc-text-2: #444444;
-  --color-zc-muted: #878787;
-  --color-zc-line: #e0e0e0;
-  --color-zc-line-2: #ececec;
-  --color-zc-hairline: #f0f0f0;
-  --color-zc-hover: #f6f6f6;
-  --color-zc-chip: #e8eff3;
-  --color-zc-note: #fdfdf8;
-  --color-zc-note-line: #f1f1da;
-  --font-zoho: 'Lato', 'Segoe UI', Helvetica, Arial, sans-serif;
+  --color-zc-orange: #12875a;
+  --color-zc-orange-hover: #0d6e4a;
+  --color-zc-orange-soft: #e8f7f0;
+  --color-zc-plus: #12875a;
+  --color-zc-title: #0d6e4a;
+  --color-zc-blue: #0e9aa7;
+  --color-zc-link: #0b7f8a;
+  --color-zc-rail: #0a3b2b;
+  --color-zc-rail-dark: #072a1f;
+  --color-zc-text: #172033;
+  --color-zc-text-2: #3a475c;
+  --color-zc-muted: #7a889c;
+  --color-zc-line: #dbe3ee;
+  --color-zc-line-2: #e8eef5;
+  --color-zc-hairline: #e8eef5;
+  --color-zc-hover: #f1f6fc;
+  --color-zc-chip: #e0f1ec;
+  --color-zc-note: #f6f9fd;
+  --color-zc-note-line: #dde7f2;
+  --font-zoho: 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
 
-  --font-sans: 'Montserrat', 'Segoe UI', Helvetica, Arial, sans-serif;
-  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-serif: 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
+
+  --shadow-card: 0 1px 2px rgba(23, 32, 51, 0.04), 0 10px 28px -14px rgba(52, 72, 110, 0.2);
+  --shadow-pop: 0 14px 44px -10px rgba(40, 56, 92, 0.28);
 }
 
 html,
@@ -79,6 +101,7 @@ body {
   background-color: var(--color-shell);
   color: var(--color-ink-700);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Tabular figures keep the live progress counters from jittering as they tick. */
@@ -119,13 +142,13 @@ body {
   outline: none;
 }
 
-/* Utility: a focus ring consistent with the brand rather than the browser default. */
+/* A focus ring consistent with the brand rather than the browser default. */
 :where(button, a, input, select, textarea):focus-visible {
-  outline: 2px solid var(--color-brand-700);
+  outline: 2px solid var(--color-brand-600);
   outline-offset: 2px;
 }
 
-/* Zoho-style checkbox and radio: a grey outlined box that fills blue with a white tick. */
+/* Checkbox and radio: a soft outlined box that fills emerald with a white tick. */
 input[type='checkbox'].zc-check,
 input[type='radio'].zc-check {
   appearance: none;
@@ -134,39 +157,351 @@ input[type='radio'].zc-check {
   width: 18px;
   height: 18px;
   margin: 0;
-  border: 1.5px solid #818181;
+  border: 1.5px solid #8aa098;
   background-color: #fff;
   background-repeat: no-repeat;
   background-position: center;
   cursor: pointer;
 }
 input[type='checkbox'].zc-check {
-  border-radius: 3px;
+  border-radius: 5px;
 }
 input[type='radio'].zc-check {
   border-radius: 50%;
 }
 input[type='checkbox'].zc-check:checked {
-  border-color: var(--color-zc-blue);
-  background-color: var(--color-zc-blue);
+  border-color: var(--color-zc-orange);
+  background-color: var(--color-zc-orange);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-size: 14px;
 }
 input[type='checkbox'].zc-check:indeterminate {
-  border-color: var(--color-zc-blue);
-  background-color: var(--color-zc-blue);
+  border-color: var(--color-zc-orange);
+  background-color: var(--color-zc-orange);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8h8' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
   background-size: 14px;
 }
 input[type='radio'].zc-check:checked {
-  border-color: var(--color-zc-blue);
+  border-color: var(--color-zc-orange);
   background-color: #fff;
-  background-image: radial-gradient(circle, var(--color-zc-blue) 0 4.5px, transparent 5px);
+  background-image: radial-gradient(circle, var(--color-zc-orange) 0 4.5px, transparent 5px);
 }
 input.zc-check:focus-visible {
-  outline: 2px solid var(--color-zc-blue);
+  outline: 2px solid var(--color-zc-orange);
   outline-offset: 2px;
 }
 .zc-scroll {
   scrollbar-width: thin;
+}
+
+/* Soft page background used by the shell: a faint green and teal glow on ice white. */
+.page-bg {
+  background:
+    radial-gradient(1100px 420px at 88% -90px, rgba(120, 170, 235, 0.14), transparent 70%),
+    radial-gradient(900px 380px at 0% -70px, rgba(70, 200, 150, 0.11), transparent 70%),
+    radial-gradient(800px 460px at 100% 60%, rgba(139, 124, 214, 0.08), transparent 70%),
+    var(--color-shell);
+}
+
+/* The one card look: white, rounded, soft shadow. */
+.card {
+  background: #fff;
+  border: 1px solid var(--color-hairline);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* "backwards", not "both": the end state equals the normal state, so nothing needs to be held after the
+   animation. Holding a transform animation makes this wrapper the containing block for every
+   position:fixed child (dropdowns, dialogs), which pushed them off-screen. */
+.rise-in {
+  animation: rise-in 0.35s ease-out backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise-in {
+    animation: none;
+  }
+}
+
+/* Older pages still use font-serif for their titles. Give them the same weight as the new ones. */
+h1.font-serif {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-ink-900);
+}
+h2.font-serif,
+.font-serif.tabular {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ---- Motion: chart draw-in, bar growth, hover lift. All switched off for "reduce motion". ---- */
+@keyframes chart-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes chart-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes chart-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes chart-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes ring-in {
+  from {
+    stroke-dasharray: 0 var(--ring-c);
+  }
+}
+/* Needs pathLength="1" on the path, so the dash covers the whole line whatever its length. */
+.chart-draw {
+  stroke-dasharray: 1;
+  animation: chart-draw 1.2s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+}
+.chart-fade {
+  animation: chart-fade 0.8s ease-out 0.45s backwards;
+}
+.chart-grow-y {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: chart-grow-y 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.chart-grow-x {
+  transform-origin: 0 50%;
+  animation: chart-grow-x 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.ring-in {
+  animation: ring-in 1.1s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+}
+
+/* Cards that can be clicked or inspected rise a little on hover. */
+.lift {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -14px rgba(10, 59, 43, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-draw,
+  .chart-fade,
+  .chart-grow-y,
+  .chart-grow-x,
+  .ring-in {
+    animation: none;
+  }
+  .lift:hover {
+    transform: none;
+  }
+}
+
+/* ---- Icons: a slow idle float, and a small lift when you point at them ----
+   Every icon in the app carries .icon-float (see iconMotion() in components/zc/icons.tsx, which also sets
+   --fd duration, --fl start offset, --fy lift and --fr tilt per icon so they never move in step).
+   Only transform is animated, so it never causes layout work and the browser can run it on the compositor.
+   Hover uses the separate "scale" property, so it stacks on top of the float, and it does not clash with
+   Tailwind's rotate/translate utilities (they use their own properties too). */
+@keyframes icon-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, var(--fy, -3px), 0) rotate(var(--fr, 1deg));
+  }
+}
+.icon-float {
+  animation: icon-float var(--fd, 5.6s) ease-in-out var(--fl, 0s) infinite;
+  /* Listed in full so it also covers icons that already use transition-colors / transition-transform. */
+  transition:
+    scale 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    rotate 0.2s ease,
+    translate 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+/* Pointing at (or tabbing to) anything clickable that holds an icon makes the icon swell slightly.
+   Pointer-only, and never for people who asked for less motion. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(a, button:not(:disabled), summary, label, [role='button'], [role='menuitem'], [role='tab'], .lift):hover .icon-float,
+  .icon-float:hover {
+    scale: 1.14;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button:not(:disabled), summary, [role='button'], [role='menuitem'], [role='tab']):focus-visible .icon-float {
+    scale: 1.14;
+  }
+}
+/* Reduced motion: icons stay still. Colour changes on hover still happen. */
+@media (prefers-reduced-motion: reduce) {
+  .icon-float {
+    animation: none;
+    transition:
+      color 0.2s ease,
+      opacity 0.2s ease,
+      rotate 0.2s ease,
+      translate 0.2s ease;
+  }
+}
+
+/* ---- Welcome animation (components/brand/WelcomeVideo.tsx): one 10-second timeline ---- */
+@keyframes wv-sun {
+  from {
+    transform: translateY(90px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes wv-grow {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes wv-fly {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(700px);
+  }
+}
+@keyframes wv-flap {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.55);
+  }
+}
+@keyframes wv-smoke {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.5);
+  }
+  25% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-48px) scale(1.7);
+  }
+}
+@keyframes wv-wave {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-160px);
+  }
+}
+@keyframes wv-fish {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(700px);
+  }
+}
+@keyframes wv-bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-62px);
+  }
+}
+@keyframes wv-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes wv-cap {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  14%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes wv-logo {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wv-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.wv-paused * {
+  animation-play-state: paused !important;
+}
+/* Reduced motion: no movement. Show the end frame: white screen and the logo. */
+.wv-still * {
+  animation: none !important;
+}
+.wv-still .wv-cap {
+  opacity: 0;
+}
+.wv-still .wv-end,
+.wv-still .wv-logo {
+  opacity: 1;
+}
+.wv-still .wv-progress {
+  transform: none;
 }

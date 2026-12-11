@@ -109,7 +109,7 @@ export function ContactFilterPanel({
       <FilterSection label="List" checked={filters.listOn} onChange={(on) => onChange(on ? { listOn: true } : { listOn: false, listId: '' })}>
         <select
           aria-label="Choose a list"
-          className="w-full rounded-[3px] border border-zc-line bg-white px-3 py-2 text-[14px] text-zc-text"
+          className="w-full rounded-lg border border-zc-line bg-white px-3 py-2 text-[14px] text-zc-text"
           value={filters.listId}
           onChange={(e) => onChange({ listId: e.target.value })}
         >

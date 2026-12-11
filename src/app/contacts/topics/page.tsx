@@ -12,7 +12,7 @@ import { MAX_CATEGORY_DESCRIPTION, MAX_CATEGORY_NAME } from '@/lib/categoryConst
 import type { CategorySummary } from '@/lib/categories'
 
 const FIELD =
-  'w-full rounded-[3px] border border-zc-line bg-white px-3 py-2 text-[14px] text-zc-text placeholder:text-zc-muted focus:border-zc-orange'
+  'w-full rounded-lg border border-zc-line bg-white px-3 py-2 text-[14px] text-zc-text placeholder:text-zc-muted focus:border-zc-orange'
 
 async function send(method: 'POST' | 'PATCH', body: Record<string, unknown>) {
   const res = await fetch('/api/categories', { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -61,7 +61,7 @@ function TopicCard({
   }
 
   return (
-    <li className="rounded-[3px] border border-zc-line bg-white px-4 py-[19px]">
+    <li className="rounded-2xl border border-zc-line bg-white px-4 py-[19px] transition-all duration-200 hover:border-brand-200 hover:shadow-[var(--shadow-card)]">
       {editing ? (
         <div className="space-y-2.5">
           <div className="grid gap-2.5 md:grid-cols-2">
@@ -156,7 +156,7 @@ function TopicsInner() {
       />
 
       <div className="mx-auto w-full px-5 pt-[31px] pb-12 md:w-4/5 md:px-0">
-        <section className="flex gap-4 border border-zc-note-line bg-zc-note pt-5 pr-6 pb-5 pl-5" aria-labelledby="topics-how">
+        <section className="flex gap-4 rounded-2xl border border-zc-note-line bg-gradient-to-br from-zc-note to-lav-50/60 pt-5 pr-6 pb-5 pl-5" aria-labelledby="topics-how">
           <ZIcon d={ZP.bulb} size={32} className="mt-1 hidden shrink-0 text-zc-orange sm:block" strokeWidth={1.4} />
           <div>
             <h2 id="topics-how" className="text-[20px] leading-[24px] text-zc-text">
@@ -191,7 +191,7 @@ function TopicsInner() {
           )}
 
           {adding ? (
-            <div className="mt-6 space-y-2.5 rounded-[3px] border border-zc-line bg-white p-4">
+            <div className="mt-6 space-y-2.5 rounded-2xl border border-zc-line bg-white p-4">
               <div className="grid gap-2.5 md:grid-cols-2">
                 <label className="block">
                   <span className="mb-1 block text-[13px] text-zc-muted">Topic name</span>

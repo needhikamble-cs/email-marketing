@@ -1,6 +1,9 @@
 'use client'
 
-import { Field, inputClass } from '@/components/ui'
+import { useState } from 'react'
+
+import { ImagePicker } from '@/components/library/ImagePicker'
+import { Field, buttonClass, inputClass } from '@/components/ui'
 import type { Align, Block } from '@/lib/blocks'
 
 /** Edit form for one block. Fields marked data-ph accept the insert-placeholder menu. */
@@ -57,16 +60,10 @@ export function BlockForm({ block, onChange }: { block: Block; onChange: (b: Blo
         <div className="grid gap-3 sm:grid-cols-2">
           <Field
             label="Image URL"
-            hint="Must be a public https:// link, or recipients see a broken box."
+            hint="Must be a public https:// link, or recipients see a broken box. Or pick one from your Library."
             className="sm:col-span-2"
           >
-            <input
-              data-ph
-              className={inputClass}
-              placeholder="https://…"
-              value={block.src}
-              onChange={(e) => set({ src: e.target.value })}
-            />
+            <ImageSrc value={block.src} onChange={(src, alt) => set(alt !== undefined && !block.alt ? { src, alt } : { src })} />
           </Field>
           <Field label="Alt text (shown if the image is blocked)">
             <input data-ph className={inputClass} value={block.alt} onChange={(e) => set({ alt: e.target.value })} />
@@ -154,4 +151,26 @@ export function blockSummary(block: Block): string {
     case 'spacer':
       return `${block.height}px`
   }
+}
+
+/** The image address box with a "Choose from Library" button beside it. */
+function ImageSrc({ value, onChange }: { value: string; onChange: (src: string, alt?: string) => void }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="flex flex-wrap gap-2">
+      <input data-ph className={`${inputClass} min-w-0 flex-1`} placeholder="https://…" value={value} onChange={(e) => onChange(e.target.value)} />
+      <button type="button" className={buttonClass('secondary')} onClick={() => setOpen(true)}>
+        Choose from Library
+      </button>
+      {open && (
+        <ImagePicker
+          onClose={() => setOpen(false)}
+          onPick={(img) => {
+            setOpen(false)
+            onChange(img.url, img.asset.name)
+          }}
+        />
+      )}
+    </div>
+  )
 }

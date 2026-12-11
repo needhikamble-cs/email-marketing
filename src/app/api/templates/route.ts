@@ -8,6 +8,7 @@ import {
   listTemplates,
   loadTemplate,
   saveTemplate,
+  setTemplateCategory,
   updateTemplate,
 } from '@/lib/templates'
 
@@ -44,6 +45,7 @@ const settingsSchema = z
 const bodySchema = z.object({
   name: z.string().trim().min(1, 'Give the template a name.'),
   subject: z.string().max(998).optional(),
+  category: z.string().max(80).optional(),
   mode: z.enum(['blocks', 'html']).optional(),
   html: z.string().max(5 * 1024 * 1024).optional(),
   blocks: z.array(blockSchema).max(200).optional(),
@@ -101,5 +103,17 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ ok: true })
   } catch (err) {
     return errorResponse(err)
+  }
+}
+
+/** Change only the gallery category: { id, category } (category null clears it). */
+export async function PATCH(request: Request) {
+  try {
+    const raw = await request.json()
+    const id = z.string().min(1, 'Missing template id.').parse(raw?.id)
+    const category = z.union([z.string().max(80), z.null()]).parse(raw?.category ?? null)
+    return NextResponse.json({ template: await setTemplateCategory(id, category) })
+  } catch (err) {
+    return fail(err)
   }
 }

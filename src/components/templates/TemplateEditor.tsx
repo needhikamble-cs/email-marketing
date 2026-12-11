@@ -22,6 +22,8 @@ import { runPreflight } from '@/lib/preflight'
 import type { SavedTemplate } from '@/lib/types'
 
 import { BlockForm, blockSummary } from './BlockForm'
+import { ImagePicker, type PickedImage } from '@/components/library/ImagePicker'
+import { useTemplateCategories } from '@/components/library/useTemplateCategories'
 import { PlaceholderMenu } from './PlaceholderMenu'
 
 type Tab = 'design' | 'html' | 'preview'
@@ -45,9 +47,34 @@ function insertAtCursor(el: HTMLInputElement | HTMLTextAreaElement, text: string
   el.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
-export function TemplateEditor({ templateId }: { templateId: string }) {
+/** What the HTML editor starts with for a brand-new template: a clean, email-safe shell to type into. */
+const HTML_SKELETON = `<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+</head>
+<body style="margin:0;padding:0;background:#eef6f3;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef6f3;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;">
+<tr><td style="padding:32px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#14231d;">
+<h1 style="margin:0 0 12px;font-size:24px;color:#0d6e4a;">Your heading</h1>
+<p style="margin:0 0 12px;">Dear {{Client name}},</p>
+<p style="margin:0;">Write or paste your message here.</p>
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
+`
+
+export function TemplateEditor({ templateId, initialMode }: { templateId: string; initialMode?: 'html' }) {
   const router = useRouter()
   const isNew = templateId === 'new'
+  const startHtml = isNew && initialMode === 'html'
 
   const [loading, setLoading] = useState(!isNew)
   const [loadError, setLoadError] = useState('')
@@ -58,19 +85,23 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
   const [meta, setMeta] = useState<SavedTemplate | null>(null)
   const [name, setName] = useState('')
   const [subject, setSubject] = useState('')
-  const [mode, setMode] = useState<'blocks' | 'html'>('blocks')
+  const [category, setCategory] = useState('')
+  const [mode, setMode] = useState<'blocks' | 'html'>(startHtml ? 'html' : 'blocks')
   const [blocks, setBlocks] = useState<Block[]>(() => (isNew ? starterBlocks() : []))
   const [settings, setSettings] = useState<TemplateSettings>(DEFAULT_SETTINGS)
-  const [rawHtml, setRawHtml] = useState('')
+  const [rawHtml, setRawHtml] = useState(startHtml ? HTML_SKELETON : '')
   const [dirty, setDirty] = useState(false)
 
-  const [tab, setTab] = useState<Tab>(isNew ? 'design' : 'design')
+  const [tab, setTab] = useState<Tab>(startHtml ? 'html' : 'design')
   const [openId, setOpenId] = useState<string | null>(null)
   const [dropIndex, setDropIndex] = useState<number | null>(null)
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop')
   const [showStyle, setShowStyle] = useState(false)
 
   const activeField = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
+  const htmlBox = useRef<HTMLTextAreaElement>(null)
+  const [picking, setPicking] = useState(false)
+  const { categories } = useTemplateCategories()
 
   // --- load ---------------------------------------------------------------
   useEffect(() => {
@@ -85,6 +116,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
         setMeta(t)
         setName(t.name)
         setSubject(t.subject ?? '')
+        setCategory(t.category ?? '')
         if (t.mode === 'blocks' && Array.isArray(data.blocks)) {
           setMode('blocks')
           setBlocks(data.blocks)
@@ -248,8 +280,8 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
     try {
       const payload =
         mode === 'blocks'
-          ? { name, subject, mode, blocks, settings }
-          : { name, subject, mode, html: rawHtml }
+          ? { name, subject, category: category || undefined, mode, blocks, settings }
+          : { name, subject, category: category || undefined, mode, html: rawHtml }
       const res = await fetch('/api/templates', {
         method: isNew ? 'POST' : 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -299,6 +331,17 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
     </button>
   )
 
+  function insertLibraryImage(img: PickedImage) {
+    setPicking(false)
+    const tag = `<img src="${img.url}" alt="${img.asset.name.replace(/"/g, '&quot;')}" width="560" style="display:block;border:0;max-width:100%;height:auto;">`
+    const el = htmlBox.current
+    if (el) insertAtCursor(el, tag)
+    else {
+      setRawHtml((h) => h + tag)
+      touch()
+    }
+  }
+
   const previewFrame = (
     <iframe
       title="Live preview"
@@ -324,9 +367,9 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
     >
       <div>
         <Link href="/templates" className="text-sm text-brand-700 hover:underline">
-          ← All templates
+          ← Email Templates
         </Link>
-        <h1 className="mt-1 font-serif text-2xl text-brand-700">{isNew ? 'New template' : 'Edit template'}</h1>
+        <h1 className="mt-1 font-serif text-2xl text-brand-700">{isNew ? (startHtml ? 'New template · HTML editor' : 'New template') : 'Edit template'}</h1>
         {meta && (
           <p className="mt-1 text-xs text-ink-400">
             Created {fmt(meta.createdAt)} · Last saved {fmt(meta.updatedAt)}
@@ -338,7 +381,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
       {notice && <Alert tone={notice === 'Saved.' ? 'success' : 'info'}>{notice}</Alert>}
 
       <Card>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_200px_1.2fr]">
           <Field label="Template name">
             <input
               className={inputClass}
@@ -349,6 +392,25 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
               }}
               placeholder="Regulatory update — monthly"
             />
+          </Field>
+          <Field label="Category" hint="Where it sits in the gallery.">
+            <select
+              className={inputClass}
+              value={category}
+              onChange={(e) => {
+                setCategory(e.target.value)
+                touch()
+              }}
+            >
+              <option value="">Uncategorised</option>
+              {/* A template may carry a category that was deleted since; keep it visible until changed. */}
+              {category && !categories.some((c) => c.name === category) && <option value={category}>{category}</option>}
+              {categories.map((c) => (
+                <option key={c.id} value={c.name}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
           </Field>
           <Field label="Default subject line" hint="Used as the starting subject in a campaign. Placeholders work.">
             <input
@@ -602,11 +664,16 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
               <Button variant="secondary" onClick={switchToHtml}>
                 Edit HTML directly…
               </Button>
-            ) : undefined
+            ) : (
+              <Button variant="secondary" onClick={() => setPicking(true)}>
+                Insert image from Library
+              </Button>
+            )
           }
         >
           <div className="grid gap-5 lg:grid-cols-2">
             <textarea
+              ref={htmlBox}
               data-ph
               spellCheck={false}
               readOnly={mode === 'blocks'}
@@ -622,6 +689,8 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
           </div>
         </Card>
       )}
+
+      {picking && <ImagePicker onClose={() => setPicking(false)} onPick={insertLibraryImage} />}
 
       {/* --------------------------------------------------------------- Preview */}
       {tab === 'preview' && (

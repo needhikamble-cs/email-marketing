@@ -8,8 +8,8 @@ import { useState } from 'react'
  * under 3:1 contrast on white, so every series is also labelled directly,
  * differs in mark shape (bars vs line), and has a table view.
  */
-const BLUE = '#257de0'
-const ORANGE = '#f47230'
+const BLUE = '#0f9d58'
+const ORANGE = '#2563eb'
 const GRID = '#dfe3ec'
 const INK = '#6b7280'
 

@@ -116,7 +116,7 @@ export function ContactsTable({
                         fixed
                         ariaLabel={`Sort by ${c.label}`}
                         menuClassName="min-w-40"
-                        className={`flex h-5 w-5 items-center justify-center rounded-[3px] hover:bg-zc-hover ${active ? 'text-zc-orange' : 'text-[#767676]'}`}
+                        className={`flex h-5 w-5 items-center justify-center rounded-lg hover:bg-zc-hover ${active ? 'text-zc-orange' : 'text-[#767676]'}`}
                         label={<ZIcon d={ZP.filterLines} size={15} strokeWidth={1.8} />}
                       >
                         {(close) => (

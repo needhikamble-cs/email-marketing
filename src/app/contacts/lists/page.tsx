@@ -364,7 +364,7 @@ function ListsInner() {
       <div className="flex flex-col lg:h-[calc(100vh-130px)] lg:flex-row">
         <button
           type="button"
-          className="mx-5 mt-3 rounded-[3px] border border-zc-line px-3 py-2 text-left text-[14px] lg:hidden"
+          className="mx-5 mt-3 rounded-lg border border-zc-line px-3 py-2 text-left text-[14px] lg:hidden"
           onClick={() => setShowFilters((s) => !s)}
           aria-expanded={showFilters}
         >
@@ -490,7 +490,7 @@ function ListsInner() {
               {searchOpen || q ? (
                 <input
                   autoFocus
-                  className="h-9 w-full rounded-[3px] border border-zc-line px-3 text-[14px] text-zc-text placeholder:text-zc-muted focus:border-zc-orange sm:w-60"
+                  className="h-9 w-full rounded-lg border border-zc-line px-3 text-[14px] text-zc-text placeholder:text-zc-muted focus:border-zc-orange sm:w-60"
                   placeholder="Search name, description, owner…"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
@@ -505,7 +505,7 @@ function ListsInner() {
                   aria-label="Search lists"
                   title="Search lists"
                   onClick={() => setSearchOpen(true)}
-                  className="flex h-9 w-11 items-center justify-center rounded-[3px] border border-zc-line bg-white text-[#252525] hover:bg-zc-hover"
+                  className="flex h-9 w-11 items-center justify-center rounded-lg border border-zc-line bg-white text-[#252525] hover:bg-zc-hover"
                 >
                   <ZIcon d={ZP.search} size={20} />
                 </button>

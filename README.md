@@ -231,8 +231,8 @@ to go back; **Next** unlocks when the step is complete.
    to placeholders automatically; check the mapping table and fix anything it got wrong.
 4. **Review** — summary of the campaign and the row check, then step through every client to see
    exactly what they will receive.
-5. **Send** — send yourself a test (required; the batch stays locked until you do), then confirm and
-   watch live progress. You can pause, resume or stop at any point.
+5. **Send** — optionally send yourself a test (recommended, not required). Tick the warnings
+   acknowledgement if any are shown, then confirm and watch live progress. You can pause, resume or stop at any point.
 
 ### Drafts are saved automatically
 

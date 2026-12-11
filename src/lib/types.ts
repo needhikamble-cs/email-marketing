@@ -28,6 +28,8 @@ export interface SavedTemplate {
   /** 'blocks' = built in the visual editor; 'html' = uploaded or hand-written HTML. */
   mode: 'blocks' | 'html'
   filename: string
+  /** Gallery category. Missing on templates saved before categories existed. */
+  category?: string
   placeholders: string[]
   sizeBytes: number
   createdAt: string

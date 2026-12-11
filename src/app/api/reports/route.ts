@@ -4,6 +4,7 @@ import { errorResponse } from '@/lib/apiError'
 import { getBounceStatus, isBounceConfigured } from '@/lib/bounces'
 import { getCampaign, listCampaigns, trackingInfo } from '@/lib/campaigns'
 import { clickableLinkCount } from '@/lib/preflight'
+import { NO_AUDIENCE, audiencesFor } from '@/lib/reportAudience'
 import { rates } from '@/lib/reportRates'
 import { EMPTY_STATS, ignoredHits, statsFor, timeline, topLinks } from '@/lib/reports'
 import { baseUrlProblem } from '@/lib/trackingSign'
@@ -19,13 +20,14 @@ export async function GET(request: Request) {
       const sent = (await listCampaigns()).filter((c) => c.status !== 'draft')
       const stats = await statsFor(sent.map((c) => c.id))
       const info = await trackingInfo(sent.map((c) => c.id))
+      const audiences = await audiencesFor(sent.map((c) => c.id))
       return NextResponse.json({
         // Without a bounce reader, "Delivered" and "Bounced" cannot be confirmed. The page says so.
         bounceConfigured: isBounceConfigured(),
         campaigns: sent.map((c) => {
           const s = stats.get(c.id) ?? EMPTY_STATS
           const t = info.get(c.id) ?? { trackingOn: true, clickableLinks: 1 }
-          return { ...c, stats: s, rates: rates(s), trackingOn: t.trackingOn, clickableLinks: t.clickableLinks }
+          return { ...c, stats: s, rates: rates(s), trackingOn: t.trackingOn, clickableLinks: t.clickableLinks, audience: audiences.get(c.id) ?? NO_AUDIENCE }
         }),
       })
     }

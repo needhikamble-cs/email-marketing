@@ -24,7 +24,6 @@ export function SendStep({ campaign, profiles, validation, onStarted, getCampaig
   const [testRow, setTestRow] = useState(0)
   const [testing, setTesting] = useState(false)
   const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null)
-  const [testDone, setTestDone] = useState(false)
 
   const [acknowledged, setAcknowledged] = useState(false)
   const [confirmText, setConfirmText] = useState('')
@@ -63,8 +62,8 @@ export function SendStep({ campaign, profiles, validation, onStarted, getCampaig
     ...(summary && summary.sendable > 0 ? [] : ['There are no sendable recipients.']),
   ]
 
-  const canSend =
-    blockers.length === 0 && (warnings.length === 0 || acknowledged) && !starting && testDone
+  // A test email is optional. Sending needs: no blockers, and the warnings acknowledged (if any).
+  const canSend = blockers.length === 0 && (warnings.length === 0 || acknowledged) && !starting
 
   async function sendTest() {
     const row = rows[testRow]
@@ -88,7 +87,6 @@ export function SendStep({ campaign, profiles, validation, onStarted, getCampaig
       const data = await res.json()
       if (data.ok) {
         setTestResult({ ok: true, message: data.message })
-        setTestDone(true)
       } else {
         setTestResult({ ok: false, message: data.error ?? 'The test message failed to send.' })
       }
@@ -142,13 +140,14 @@ export function SendStep({ campaign, profiles, validation, onStarted, getCampaig
   }
 
   return (
-    <Card title="Test, then send">
+    <Card title="Send">
       <div className="space-y-6">
-        {/* --- Test send ---------------------------------------------------- */}
+        {/* --- Test send (optional) ----------------------------------------- */}
         <div>
-          <h3 className="text-sm font-semibold text-ink-900">Send yourself a test first</h3>
+          <h3 className="text-sm font-semibold text-ink-900">Send yourself a test (optional)</h3>
           <p className="mt-1 mb-3 text-sm text-ink-500">
-            Required. Open it in Outlook and on your phone before releasing the batch.
+            Recommended, not required. Open it in Outlook and on your phone to check how it looks
+            before you send the batch.
           </p>
 
           <div className="flex flex-wrap items-end gap-3">
@@ -219,14 +218,6 @@ export function SendStep({ campaign, profiles, validation, onStarted, getCampaig
                   I have read the warnings above and want to send anyway.
                 </span>
               </label>
-            </div>
-          )}
-
-          {!testDone && blockers.length === 0 && (
-            <div className="mt-3">
-              <Alert tone="info">
-                Send a test message to yourself before the batch is unlocked.
-              </Alert>
             </div>
           )}
 

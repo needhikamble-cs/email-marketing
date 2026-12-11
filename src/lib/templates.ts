@@ -4,6 +4,7 @@ import { compileBlocks, type Block, type TemplateSettings } from './blocks'
 import { col, stripId } from './db'
 import { extractPlaceholders } from './placeholders'
 import { sanitiseFilename } from './paths'
+import { resolveTemplateCategory } from './templateCategoriesDb'
 import type { SavedTemplate } from './types'
 
 /**
@@ -27,6 +28,7 @@ export interface FullTemplate {
 export interface TemplateInput {
   name: string
   subject?: string
+  category?: string
   mode?: 'blocks' | 'html'
   html?: string
   blocks?: Block[]
@@ -44,6 +46,7 @@ function toEntry(doc: Partial<TemplateDoc>): SavedTemplate {
     subject: doc.subject ?? '',
     mode: doc.mode ?? 'html',
     filename: doc.filename ?? `${sanitiseFilename(doc.name ?? 'template', 'template')}.html`,
+    category: doc.category,
     placeholders: doc.placeholders ?? [],
     sizeBytes: doc.sizeBytes ?? 0,
     createdAt: doc.createdAt ?? savedAt,
@@ -64,6 +67,7 @@ function build(input: TemplateInput) {
     name,
     subject,
     mode: mode as 'blocks' | 'html',
+    category: undefined as string | undefined,
     html,
     blocks: mode === 'blocks' ? (input.blocks ?? []) : undefined,
     settings: mode === 'blocks' ? (input.settings ?? {}) : undefined,
@@ -80,9 +84,11 @@ export async function listTemplates(): Promise<SavedTemplate[]> {
 
 export async function saveTemplate(input: TemplateInput): Promise<SavedTemplate> {
   const now = new Date().toISOString()
+  const fields = build(input)
+  fields.category = await resolveTemplateCategory(input.category)
   const doc: TemplateDoc = {
     id: crypto.randomUUID(),
-    ...build(input),
+    ...fields,
     createdAt: now,
     updatedAt: now,
     savedAt: now,
@@ -97,6 +103,9 @@ export async function updateTemplate(id: string, input: TemplateInput): Promise<
   if (!existing) throw new Error('Template not found. It may have been deleted.')
   const now = new Date().toISOString()
   const fields = build(input)
+  fields.category = await resolveTemplateCategory(input.category)
+  // A save that does not mention the category (for example from a campaign) keeps the one it had.
+  if (fields.category === undefined && existing.category) fields.category = existing.category
   // Replace, not $set, so switching blocks -> html drops the stale blocks.
   const doc: TemplateDoc = {
     id,
@@ -144,4 +153,20 @@ export async function loadTemplate(id: string): Promise<FullTemplate> {
 export async function deleteTemplate(id: string): Promise<boolean> {
   const result = await (await templates()).deleteOne({ id })
   return result.deletedCount > 0
+}
+
+/** Changes only the gallery category. Pass null to clear it. */
+export async function setTemplateCategory(id: string, category: string | null): Promise<SavedTemplate> {
+  if (category !== null && !(await resolveTemplateCategory(category))) throw new Error('Choose one of the listed categories.')
+  const coll = await templates()
+  const update = category === null ? { $unset: { category: '' as const } } : { $set: { category: (await resolveTemplateCategory(category)) as string } }
+  const res = await coll.findOneAndUpdate({ id }, update, { returnDocument: 'after' })
+  if (!res) throw new Error('Template not found. It may have been deleted.')
+  return toEntry(stripId(res))
+}
+
+/** Just the HTML, for thumbnails. */
+export async function templateHtml(id: string): Promise<string | null> {
+  const doc = await (await templates()).findOne({ id }, { projection: { html: 1 } })
+  return doc ? (doc.html ?? '') : null
 }

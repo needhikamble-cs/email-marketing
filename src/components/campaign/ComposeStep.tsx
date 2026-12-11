@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 
+import { FilePicker } from '@/components/library/FilePicker'
 import { Alert, Button, Card, Field, Spinner, inputClass } from '@/components/ui'
 
 import { formatBytes, type StepProps } from './state'
@@ -10,6 +11,7 @@ export function ComposeStep({ campaign, update, profiles }: StepProps) {
   const subjectRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
+  const [pickingFiles, setPickingFiles] = useState(false)
 
   const profile = profiles.find((p) => p.id === campaign.profileId)
   const attachmentTotal = campaign.attachments.reduce((sum, a) => sum + a.sizeBytes, 0)
@@ -161,6 +163,24 @@ export function ComposeStep({ campaign, update, profiles }: StepProps) {
               e.target.value = ''
             }}
           />
+          <button
+            type="button"
+            className="mt-2 text-sm font-semibold text-brand-700 hover:underline"
+            onClick={() => setPickingFiles(true)}
+          >
+            Or choose from the Library…
+          </button>
+          {pickingFiles && (
+            <FilePicker
+              already={[]}
+              remainingBytes={15 * 1024 * 1024 - attachmentTotal}
+              onClose={() => setPickingFiles(false)}
+              onAttach={(files) => {
+                update({ attachments: [...campaign.attachments, ...files] })
+                setPickingFiles(false)
+              }}
+            />
+          )}
           {uploading && (
             <p className="mt-2 flex items-center gap-2 text-sm text-ink-500">
               <Spinner /> Uploading…

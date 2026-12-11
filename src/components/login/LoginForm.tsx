@@ -21,6 +21,7 @@ const STYLES: Record<Variant, { input: string; button: string; link: string; pan
 }
 
 const ICON_PROPS = {
+  className: 'icon-float',
   viewBox: '0 0 24 24',
   width: 18,
   height: 18,

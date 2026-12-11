@@ -37,7 +37,7 @@ const COLUMNS_KEY = 'envirocare.contacts.columns'
 const PAGE_SIZE_KEY = 'envirocare.contacts.pageSize'
 
 const TOOL_BOX =
-  'flex h-9 w-11 items-center justify-center rounded-[3px] border border-zc-line bg-white text-[#252525] shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:bg-zc-hover'
+  'flex h-9 w-11 items-center justify-center rounded-lg border border-zc-line bg-white text-[#252525] shadow-[0_1px_3px_rgba(0,0,0,0.08)] hover:bg-zc-hover'
 
 type Dialog = null | 'add' | 'import' | 'list'
 
@@ -356,10 +356,26 @@ function ContactsInner() {
     <div>
       <PageHeader crumbs={[{ label: 'Contacts', href: '/contacts' }, { label: 'All Contacts' }]} title={title} titleText="All Contacts" titleSize={20} actions={actions} />
 
+      {data && (
+        <dl className="grid grid-cols-2 gap-3 border-b border-zc-hairline bg-gradient-to-r from-ice-50 to-white px-5 py-4 sm:grid-cols-4" aria-label="Contact summary">
+          {[
+            ['Total contacts', data.totals.all, 'text-brand-700'],
+            ['Active', Math.max(0, data.totals.all - data.totals.unsubscribed - data.totals.invalid), 'text-leaf-700'],
+            ['Unsubscribed', data.totals.unsubscribed, 'text-amber-700'],
+            ['Invalid address', data.totals.invalid, 'text-red-700'],
+          ].map(([label, n, tone]) => (
+            <div key={label as string} className="rounded-xl border border-zc-hairline bg-white px-4 py-2.5">
+              <dd className={`tabular text-[22px] leading-tight font-extrabold tracking-tight ${tone}`}>{(n as number).toLocaleString('en-IN')}</dd>
+              <dt className="text-xs font-medium text-zc-muted">{label}</dt>
+            </div>
+          ))}
+        </dl>
+      )}
+
       <div className="flex flex-col lg:min-h-[calc(100vh-130px)] lg:flex-row">
         <button
           type="button"
-          className="mx-5 mt-3 rounded-[3px] border border-zc-line px-3 py-2 text-left text-[14px] lg:hidden"
+          className="mx-5 mt-3 rounded-lg border border-zc-line px-3 py-2 text-left text-[14px] lg:hidden"
           aria-expanded={showFilters}
           onClick={() => setShowFilters((s) => !s)}
         >
@@ -460,7 +476,7 @@ function ContactsInner() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 onBlur={() => !q && setSearchOpen(false)}
-                className="h-9 w-full rounded-[3px] border border-zc-line px-3 text-[14px] text-zc-text placeholder:text-zc-muted focus:border-zc-orange sm:w-[260px]"
+                className="h-9 w-full rounded-lg border border-zc-line px-3 text-[14px] text-zc-text placeholder:text-zc-muted focus:border-zc-orange sm:w-[260px]"
               />
             ) : (
               <button type="button" aria-label="Search contacts" title="Search contacts" className={TOOL_BOX} onClick={() => setSearchOpen(true)}>
@@ -519,7 +535,7 @@ function ContactsInner() {
             </Menu>
           </div>
 
-          <div className="rounded-[3px] border border-zc-line-2 bg-white">
+          <div className="rounded-lg border border-zc-line-2 bg-white">
             <ContactsTable
               rows={rows}
               columns={columns}

@@ -31,7 +31,7 @@ function Shell({ tone, children }: { tone?: Tone; children: React.ReactNode }) {
           </p>
           {icon && (
             <div className={`mx-auto mt-7 flex h-14 w-14 items-center justify-center rounded-full ${icon.ring}`}>
-              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="icon-float" aria-hidden="true">
                 <path d={icon.path} />
               </svg>
             </div>

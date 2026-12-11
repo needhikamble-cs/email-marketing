@@ -1,12 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { iconMotion } from '@/components/zc/icons'
 
 /** Small icons used by the Manage Lists page. */
 export function Icon({ d, size = 18, className = '' }: { d: string; size?: number; className?: string }) {
+  const motion = iconMotion(useId() + d, size)
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`${motion.className} ${className}`.trim()} style={motion.style} aria-hidden="true">
       <path d={d} />
     </svg>
   )
@@ -46,7 +48,22 @@ export function Menu({
 }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ top: number; left?: number; right?: number } | null>(null)
+
+  // A window-positioned menu that would run off the bottom opens upwards instead (or is pulled up
+  // to fit), so every item stays visible and clickable.
+  useLayoutEffect(() => {
+    if (!open || !fixed || !pos || !panel.current || !ref.current) return
+    const h = panel.current.offsetHeight
+    const r = ref.current.getBoundingClientRect()
+    const room = window.innerHeight - 8
+    if (pos.top + h > room) {
+      const above = r.top - h - 4
+      const top = above >= 8 ? above : Math.max(8, room - h)
+      if (top !== pos.top) setPos({ ...pos, top })
+    }
+  }, [open, fixed, pos])
 
   useEffect(() => {
     if (!open) return
@@ -55,8 +72,11 @@ export function Menu({
       setPos({ top: r.bottom + 4, ...(align === 'right' ? { right: window.innerWidth - r.right } : { left: r.left }) })
     }
     // Scrolling the page closes the menu (it would drift); scrolling inside the menu itself does not.
+    // A scroll that was already under way when the menu opened (the page scrolling the button into view) is not a reason to close it.
+    const openedAt = performance.now()
     const close = (e?: Event) => {
       if (!fixed) return
+      if (e?.type === 'scroll' && performance.now() - openedAt < 200) return
       if (e?.target instanceof Node && ref.current?.contains(e.target)) return
       setOpen(false)
     }
@@ -99,8 +119,9 @@ export function Menu({
       {open && (
         <div
           role="menu"
+          ref={panel}
           style={fixed ? { position: 'fixed', ...(pos ?? { top: -9999 }) } : undefined}
-          className={`z-30 min-w-52 rounded-[3px] border border-zc-line bg-white py-1 shadow-lg ${fixed ? '' : `absolute mt-1 ${align === 'right' ? 'right-0' : 'left-0'}`} ${menuClassName}`}
+          className={`z-30 min-w-52 rounded-lg border border-zc-line bg-white py-1 shadow-lg ${fixed ? '' : `absolute mt-1 ${align === 'right' ? 'right-0' : 'left-0'}`} ${menuClassName}`}
         >
           {children(() => setOpen(false))}
         </div>
