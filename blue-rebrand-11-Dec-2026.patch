@@ -1,0 +1,867 @@
+diff --git a/src/app/api/feedback/route.ts b/src/app/api/feedback/route.ts
+index 62675e9..aa14a70 100644
+--- a/src/app/api/feedback/route.ts
++++ b/src/app/api/feedback/route.ts
+@@ -8,7 +8,9 @@ import { getUser } from '@/lib/users'
+ 
+ export const runtime = 'nodejs'
+ 
+-export const FEEDBACK_KINDS = ['suggestion', 'problem', 'question', 'other'] as const
++// Not exported: a Next.js route file may only export request handlers and route config,
++// and "next build" rejects anything else (dev mode does not check this).
++const FEEDBACK_KINDS = ['suggestion', 'problem', 'question', 'other'] as const
+ 
+ interface FeedbackDoc {
+   id: string
+diff --git a/src/app/dashboard/page.tsx b/src/app/dashboard/page.tsx
+index b81cc00..d37af6a 100644
+--- a/src/app/dashboard/page.tsx
++++ b/src/app/dashboard/page.tsx
+@@ -80,7 +80,7 @@ function KpiCard({
+ 
+ const ACTIVITY_ICON: Record<string, { d: string; cls: string }> = {
+   campaign: { d: ZP.mail, cls: 'bg-ice-200 text-teal-600' },
+-  template: { d: ZP.library, cls: 'bg-violet-100 text-violet-700' },
++  template: { d: ZP.library, cls: 'bg-brand-100 text-brand-700' },
+   list: { d: ZP.users, cls: 'bg-leaf-100 text-leaf-700' },
+   unsubscribe: { d: ZP.person, cls: 'bg-amber-100 text-amber-700' },
+   bounce: { d: ZP.alert, cls: 'bg-red-100 text-red-700' },
+@@ -225,7 +225,7 @@ export default function DashboardPage() {
+               label="Open Rate"
+               value={noSends ? '—' : <CountUp value={k.openRate.value} format={(n) => fmtPct(n)} />}
+               icon={ZP.eye}
+-              tint="bg-sky-100 text-sky-700"
++              tint="bg-lav-100 text-lav-700"
+               kpi={k.openRate}
+               color={C.green}
+               delta={<Delta cur={k.openRate.value} prev={k.openRate.previous} kind="pp" empty={noSends} noPrev={noPrev} />}
+@@ -234,7 +234,7 @@ export default function DashboardPage() {
+               label="Click Rate"
+               value={noSends ? '—' : <CountUp value={k.clickRate.value} format={(n) => fmtPct(n)} />}
+               icon={ZP.cursor}
+-              tint="bg-violet-100 text-violet-700"
++              tint="bg-brand-100 text-brand-700"
+               kpi={k.clickRate}
+               color={C.blue}
+               delta={<Delta cur={k.clickRate.value} prev={k.clickRate.previous} kind="pp" empty={noSends} noPrev={noPrev} />}
+@@ -329,7 +329,7 @@ export default function DashboardPage() {
+                   total={data.engagement.sent}
+                   items={[
+                     { label: 'Sent', value: data.engagement.sent, color: C.green },
+-                    { label: 'Delivered', value: data.engagement.delivered, color: '#2fb574' },
++                    { label: 'Delivered', value: data.engagement.delivered, color: '#2fae45' },
+                     { label: 'Opened', value: data.engagement.opened, color: C.blue },
+                     { label: 'Clicked', value: data.engagement.clicked, color: C.violet },
+                     { label: 'Bounced', value: data.engagement.bounced, color: C.amber },
+diff --git a/src/app/globals.css b/src/app/globals.css
+index 8644f37..9be0f16 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -1,41 +1,46 @@
+ @import 'tailwindcss';
+ 
+ /*
+-  Envirocare palette: forest green, emerald, teal, ice blue and white.
++  Envirocare palette, taken from the test-tube logo:
++    deep laboratory blue  #0B3B80   brand, sidebar, headings, main buttons
++    fresh green           #35B34A   success, "done", growth
++    aqua                  #14BFD2   accents, links, information
+   The earlier pages used the names brand-*, leaf-*, ink-* and zc-*. Those names are kept and
+-  re-pointed here, so every page picks up the new look from one place.
++  re-pointed here, so every page picks up the look from one place. Do not rename them:
++    brand-*  = lab blue      leaf-*    = fresh green      teal-* / lav-* = aqua
++    forest-* = lab blue (sign-in pages)    pine-* = deepest blue (dark panels)
+ */
+ @theme {
+-  --color-brand-50: #edf9f3;
+-  --color-brand-100: #d8f1e6;
+-  --color-brand-200: #b8e5d0;
+-  --color-brand-400: #5fbf93;
+-  --color-brand-600: #12875a;
+-  --color-brand-700: #0d6e4a;
+-  --color-brand-900: #084a33;
++  --color-brand-50: #eef4fd;
++  --color-brand-100: #dce9fb;
++  --color-brand-200: #bcd5f6;
++  --color-brand-400: #5b9bea;
++  --color-brand-600: #1560c4;
++  --color-brand-700: #0c4596;
++  --color-brand-900: #0a2a5c;
+ 
+-  --color-leaf-100: #e1f5ea;
+-  --color-leaf-500: #2fb574;
+-  --color-leaf-600: #1f9a60;
+-  --color-leaf-700: #17784b;
++  --color-leaf-100: #ddf4e0;
++  --color-leaf-500: #35b34a;
++  --color-leaf-600: #2a9a3e;
++  --color-leaf-700: #1f7f31;
+ 
+-  --color-ink-900: #172033;
+-  --color-ink-700: #36445a;
+-  --color-ink-500: #64748b;
++  --color-ink-900: #11213f;
++  --color-ink-700: #33425e;
++  --color-ink-500: #5f6f89;
+   --color-ink-400: #8794a8;
+ 
+-  /* Sign-in pages only: forest greens and earthy neutrals. */
+-  --color-forest-50: #eef9f4;
+-  --color-forest-100: #d9f1e7;
+-  --color-forest-200: #b9e4d1;
+-  --color-forest-300: #8fd0b5;
+-  --color-forest-400: #5fbb97;
+-  --color-forest-500: #35a67d;
+-  --color-forest-600: #1f9a6e;
+-  --color-forest-700: #167a58;
+-  --color-forest-800: #125f46;
+-  --color-forest-900: #0e4a37;
+-  --color-forest-950: #0a3528;
++  /* Sign-in pages: the lab-blue scale. */
++  --color-forest-50: #eef4fd;
++  --color-forest-100: #dce9fb;
++  --color-forest-200: #bcd5f6;
++  --color-forest-300: #8db8ef;
++  --color-forest-400: #5b9bea;
++  --color-forest-500: #2f7dd9;
++  --color-forest-600: #1560c4;
++  --color-forest-700: #0c4596;
++  --color-forest-800: #0b3b80;
++  --color-forest-900: #0a2a5c;
++  --color-forest-950: #061a3d;
+   --color-sand-50: #f6f8fc;
+   --color-sand-100: #eef2f8;
+   --color-sand-200: #dfe6ef;
+@@ -43,57 +48,57 @@
+   --color-bark-700: #4a5568;
+   --color-bark-900: #2a3342;
+ 
+-  --color-shell: #f3f7fc;
+-  --color-hairline: #e3e9f2;
++  --color-shell: #f2f7fc;
++  --color-hairline: #dfe8f3;
+ 
+   /* Brand surfaces used by the shell and dashboard cards. */
+-  --color-ice-50: #f5f9fd;
+-  --color-ice-100: #e9f2fb;
+-  --color-ice-200: #d6e7f7;
+-  --color-emerald-500: #10a56b;
+-  --color-emerald-600: #0c8a58;
+-  --color-teal-500: #0e9aa7;
+-  --color-teal-600: #0b7f8a;
+-  /* Subtle lavender, used sparingly for the insights assistant and soft highlights. */
+-  --color-lav-50: #f7f5fe;
+-  --color-lav-100: #eee9fb;
+-  --color-lav-200: #dfd7f6;
+-  --color-lav-500: #8b7cd6;
+-  --color-lav-700: #5b4ba8;
+-  --color-pine-900: #072a1f;
+-  --color-pine-800: #0a3b2b;
+-  --color-pine-700: #0d4d37;
++  --color-ice-50: #f3f9fe;
++  --color-ice-100: #e6f1fc;
++  --color-ice-200: #cfe3f7;
++  --color-emerald-500: #35b34a;
++  --color-emerald-600: #2a9a3e;
++  --color-teal-500: #14bfd2;
++  --color-teal-600: #0a8296;
++  /* Aqua tints, used for the insights assistant and soft highlights. */
++  --color-lav-50: #effbfd;
++  --color-lav-100: #dcf5f9;
++  --color-lav-200: #bdeaf1;
++  --color-lav-500: #14b5c9;
++  --color-lav-700: #0a7d90;
++  --color-pine-900: #061a3d;
++  --color-pine-800: #0a2a5c;
++  --color-pine-700: #0d3a80;
+ 
+   /*
+-    Shared page tokens. "zc-orange" is now the emerald action colour and "zc-blue" the teal
++    Shared page tokens. "zc-orange" is now the lab-blue action colour and "zc-blue" the aqua
+     accent. The names stay so Contacts, Lists and Topics keep working untouched.
+   */
+-  --color-zc-orange: #12875a;
+-  --color-zc-orange-hover: #0d6e4a;
+-  --color-zc-orange-soft: #e8f7f0;
+-  --color-zc-plus: #12875a;
+-  --color-zc-title: #0d6e4a;
+-  --color-zc-blue: #0e9aa7;
+-  --color-zc-link: #0b7f8a;
+-  --color-zc-rail: #0a3b2b;
+-  --color-zc-rail-dark: #072a1f;
+-  --color-zc-text: #172033;
+-  --color-zc-text-2: #3a475c;
+-  --color-zc-muted: #7a889c;
+-  --color-zc-line: #dbe3ee;
+-  --color-zc-line-2: #e8eef5;
+-  --color-zc-hairline: #e8eef5;
+-  --color-zc-hover: #f1f6fc;
+-  --color-zc-chip: #e0f1ec;
+-  --color-zc-note: #f6f9fd;
+-  --color-zc-note-line: #dde7f2;
++  --color-zc-orange: #0c4596;
++  --color-zc-orange-hover: #093574;
++  --color-zc-orange-soft: #e8f0fc;
++  --color-zc-plus: #0c4596;
++  --color-zc-title: #0b3b80;
++  --color-zc-blue: #0f9fb3;
++  --color-zc-link: #0a7f95;
++  --color-zc-rail: #0a2a5c;
++  --color-zc-rail-dark: #061a3d;
++  --color-zc-text: #14233f;
++  --color-zc-text-2: #3a4a64;
++  --color-zc-muted: #76869e;
++  --color-zc-line: #d9e3ef;
++  --color-zc-line-2: #e6edf6;
++  --color-zc-hairline: #e6edf6;
++  --color-zc-hover: #f0f6fd;
++  --color-zc-chip: #dff3f6;
++  --color-zc-note: #f4f9fd;
++  --color-zc-note-line: #dbe8f3;
+   --font-zoho: 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
+ 
+   --font-sans: 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
+   --font-serif: 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
+ 
+-  --shadow-card: 0 1px 2px rgba(23, 32, 51, 0.04), 0 10px 28px -14px rgba(52, 72, 110, 0.2);
+-  --shadow-pop: 0 14px 44px -10px rgba(40, 56, 92, 0.28);
++  --shadow-card: 0 1px 2px rgba(10, 42, 92, 0.05), 0 10px 28px -14px rgba(11, 59, 128, 0.22);
++  --shadow-pop: 0 14px 44px -10px rgba(10, 42, 92, 0.3);
+ }
+ 
+ html,
+@@ -157,7 +162,7 @@ input[type='radio'].zc-check {
+   width: 18px;
+   height: 18px;
+   margin: 0;
+-  border: 1.5px solid #8aa098;
++  border: 1.5px solid #8a9bb3;
+   background-color: #fff;
+   background-repeat: no-repeat;
+   background-position: center;
+@@ -194,12 +199,12 @@ input.zc-check:focus-visible {
+   scrollbar-width: thin;
+ }
+ 
+-/* Soft page background used by the shell: a faint green and teal glow on ice white. */
++/* Soft page background used by the shell: a faint aqua, green and blue glow on ice white. */
+ .page-bg {
+   background:
+-    radial-gradient(1100px 420px at 88% -90px, rgba(120, 170, 235, 0.14), transparent 70%),
+-    radial-gradient(900px 380px at 0% -70px, rgba(70, 200, 150, 0.11), transparent 70%),
+-    radial-gradient(800px 460px at 100% 60%, rgba(139, 124, 214, 0.08), transparent 70%),
++    radial-gradient(1100px 420px at 88% -90px, rgba(20, 191, 210, 0.12), transparent 70%),
++    radial-gradient(900px 380px at 0% -70px, rgba(53, 179, 74, 0.08), transparent 70%),
++    radial-gradient(800px 460px at 100% 60%, rgba(11, 59, 128, 0.06), transparent 70%),
+     var(--color-shell);
+ }
+ 
+@@ -304,7 +309,7 @@ h2.font-serif,
+ }
+ .lift:hover {
+   transform: translateY(-2px);
+-  box-shadow: 0 14px 30px -14px rgba(10, 59, 43, 0.3);
++  box-shadow: 0 14px 30px -14px rgba(10, 42, 92, 0.32);
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+diff --git a/src/app/layout.tsx b/src/app/layout.tsx
+index e727967..2826587 100644
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -7,7 +7,7 @@ import './globals.css'
+ export const metadata: Metadata = {
+   title: 'Envirocare — Email Campaigns',
+   description: 'Personalised bulk email sending for Envirocare Labs client updates',
+-  icons: { icon: '/brand/envirocare-emblem.png' },
++  icons: { icon: '/brand/envirocare-emblem.png', apple: '/brand/apple-touch-icon.png' },
+ }
+ 
+ export default function RootLayout({ children }: { children: React.ReactNode }) {
+diff --git a/src/app/library/workflows/page.tsx b/src/app/library/workflows/page.tsx
+index bf34e63..37d21dd 100644
+--- a/src/app/library/workflows/page.tsx
++++ b/src/app/library/workflows/page.tsx
+@@ -22,7 +22,7 @@ function Chain({ w }: { w: Pick<WorkflowTemplate, 'steps'> }) {
+       {w.steps.map((s) => (
+         <li key={s.id} className="flex items-center">
+           <span className="mx-1 h-0.5 w-3 bg-brand-200" aria-hidden />
+-          <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${s.type === 'send_email' ? 'bg-leaf-100 text-leaf-700' : s.type === 'wait' ? 'bg-amber-100 text-amber-800' : s.type === 'condition' ? 'bg-violet-100 text-violet-800' : 'bg-ice-200 text-teal-600'}`}>
++          <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${s.type === 'send_email' ? 'bg-leaf-100 text-leaf-700' : s.type === 'wait' ? 'bg-amber-100 text-amber-800' : s.type === 'condition' ? 'bg-brand-100 text-brand-700' : 'bg-ice-200 text-teal-600'}`}>
+             {s.type === 'send_email' ? 'Email' : s.type === 'wait' ? `Wait ${s.amount ?? 1}${(s.unit ?? 'days') === 'days' ? 'd' : 'h'}` : s.type === 'condition' ? 'Check' : s.type === 'add_to_list' ? 'List' : 'Topic'}
+           </span>
+         </li>
+diff --git a/src/app/reports/lists/page.tsx b/src/app/reports/lists/page.tsx
+index 2814538..1b571fe 100644
+--- a/src/app/reports/lists/page.tsx
++++ b/src/app/reports/lists/page.tsx
+@@ -246,8 +246,8 @@ export default function ListBasedReportsPage() {
+               <div className="mb-5 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 min-[1780px]:grid-cols-6">
+                 <Kpi label="Sent" value={totals.sent} tone="bg-ice-200 text-teal-600" icon={ZP.mail} />
+                 <Kpi label={`Delivered${noBounce}`} value={totals.delivered} rate={pctOfSent(totals.delivered, totals.sent)} tone="bg-leaf-100 text-leaf-700" icon={ZP.shield} />
+-                <Kpi label="Opened" value={totals.opened} rate={pctOfSent(totals.opened, totals.trackedSent)} tone="bg-sky-100 text-sky-700" icon={ZP.eye} />
+-                <Kpi label="Clicked" value={totals.clicked} rate={pctOfSent(totals.clicked, totals.trackedSent)} tone="bg-violet-100 text-violet-700" icon={ZP.cursor} />
++                <Kpi label="Opened" value={totals.opened} rate={pctOfSent(totals.opened, totals.trackedSent)} tone="bg-lav-100 text-lav-700" icon={ZP.eye} />
++                <Kpi label="Clicked" value={totals.clicked} rate={pctOfSent(totals.clicked, totals.trackedSent)} tone="bg-brand-100 text-brand-700" icon={ZP.cursor} />
+                 <Kpi label={`Bounced${noBounce}`} value={totals.bounced} rate={pctOfSent(totals.bounced, totals.sent)} tone="bg-amber-100 text-amber-700" icon={ZP.alert} />
+                 <Kpi label="Unsubscribed" value={totals.unsubscribed} rate={pctOfSent(totals.unsubscribed, totals.sent)} tone="bg-red-100 text-red-700" icon={ZP.person} />
+               </div>
+diff --git a/src/app/reports/sent/page.tsx b/src/app/reports/sent/page.tsx
+index 92f4e66..0809e19 100644
+--- a/src/app/reports/sent/page.tsx
++++ b/src/app/reports/sent/page.tsx
+@@ -284,8 +284,8 @@ function SentReports() {
+                     <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 min-[1780px]:grid-cols-6">
+                       <Kpi label="Sent" value={totals.sent} tone="bg-ice-200 text-teal-600" icon={ZP.mail} note="Accepted by the recipient's mail server" />
+                       <Kpi label={`Delivered${noBounce}`} value={totals.delivered} rate={pct(totals.delivered)} tone="bg-leaf-100 text-leaf-700" icon={ZP.shield} />
+-                      <Kpi label="Opened" value={totals.opened} rate={pctTracked(totals.opened)} tone="bg-sky-100 text-sky-700" icon={ZP.eye} />
+-                      <Kpi label="Clicked" value={totals.clicked} rate={pctTracked(totals.clicked)} tone="bg-violet-100 text-violet-700" icon={ZP.cursor} />
++                      <Kpi label="Opened" value={totals.opened} rate={pctTracked(totals.opened)} tone="bg-lav-100 text-lav-700" icon={ZP.eye} />
++                      <Kpi label="Clicked" value={totals.clicked} rate={pctTracked(totals.clicked)} tone="bg-brand-100 text-brand-700" icon={ZP.cursor} />
+                       <Kpi label={`Bounced${noBounce}`} value={totals.bounced} rate={pct(totals.bounced)} tone="bg-amber-100 text-amber-700" icon={ZP.alert} />
+                       <Kpi label="Unsubscribed" value={totals.unsubscribed} rate={pct(totals.unsubscribed)} tone="bg-red-100 text-red-700" icon={ZP.person} />
+                     </div>
+diff --git a/src/components/AppShell.tsx b/src/components/AppShell.tsx
+index 56c8686..6c958d7 100644
+--- a/src/components/AppShell.tsx
++++ b/src/components/AppShell.tsx
+@@ -4,7 +4,6 @@ import Link from 'next/link'
+ import { usePathname, useRouter } from 'next/navigation'
+ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+ 
+-import { SidebarLeaves } from '@/components/brand/Art'
+ import { BrandEmblem, BrandLogo } from '@/components/brand/Logo'
+ import { FeedbackDialog } from '@/components/FeedbackDialog'
+ import { Menu, MenuHeading, MenuItem } from '@/components/lists/Menu'
+@@ -96,11 +95,11 @@ const ICON_BTN =
+ function Sidebar({ pathname, user, onNavigate }: { pathname: string; user: SessionUser | null; onNavigate?: () => void }) {
+   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
+   return (
+-    <div className="relative flex h-full flex-col overflow-hidden border-r border-hairline bg-gradient-to-b from-white via-ice-50 to-lav-50 text-ink-700">
+-      <div className="px-5 pt-5 pb-4">
++    <div className="relative flex h-full flex-col overflow-hidden bg-gradient-to-b from-forest-800 via-brand-900 to-forest-950 text-white/80 [&_a:focus-visible]:outline-white [&_button:focus-visible]:outline-white">
++      <div className="px-3.5 pt-5 pb-4">
+         <Link href="/dashboard" onClick={onNavigate} className="block transition-opacity hover:opacity-90" aria-label="Envirocare Labs home">
+-          <BrandLogo className="w-full" priority />
+-          <span className="mt-2 block text-center text-[11px] font-semibold tracking-[0.16em] text-ink-500 uppercase">Email Campaigns</span>
++          <BrandLogo tone="light" className="w-full" />
++          <span className="mt-3 block text-center text-[11px] font-semibold tracking-[0.16em] text-lav-200 uppercase">Email Campaigns</span>
+         </Link>
+       </div>
+ 
+@@ -114,19 +113,19 @@ function Sidebar({ pathname, user, onNavigate }: { pathname: string; user: Sessi
+               <li key={item.label}>
+                 <div
+                   className={`group relative flex items-center rounded-xl transition-colors ${
+-                    active ? 'bg-gradient-to-r from-brand-100/80 to-ice-100 shadow-[inset_0_0_0_1px_rgba(18,135,90,0.12)]' : 'hover:bg-ice-100/80'
++                    active ? 'bg-gradient-to-r from-white/18 to-white/5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.14)]' : 'hover:bg-white/10'
+                   }`}
+                 >
+-                  {active && <span className="absolute top-2 bottom-2 left-0 w-1 rounded-r-full bg-brand-600" aria-hidden />}
++                  {active && <span className="absolute top-2 bottom-2 left-0 w-1 rounded-r-full bg-gradient-to-b from-teal-500 to-leaf-500" aria-hidden />}
+                   <Link
+                     href={item.href}
+                     onClick={onNavigate}
+                     aria-current={active && !subs ? 'page' : undefined}
+                     className={`flex min-w-0 flex-1 items-center gap-3 px-3.5 py-2.5 text-[14px] font-semibold ${
+-                      active ? 'text-brand-700' : 'text-ink-700 group-hover:text-ink-900'
++                      active ? 'text-white' : 'text-white/80 group-hover:text-white'
+                     }`}
+                   >
+-                    <ZIcon d={item.icon} size={20} strokeWidth={1.7} className={active ? 'text-brand-600' : 'text-ink-400 transition-colors group-hover:text-brand-600'} />
++                    <ZIcon d={item.icon} size={20} strokeWidth={1.7} className={active ? 'text-teal-500' : 'text-white/70 transition-colors group-hover:text-teal-500'} />
+                     {item.label}
+                   </Link>
+                   {subs && (
+@@ -135,7 +134,7 @@ function Sidebar({ pathname, user, onNavigate }: { pathname: string; user: Sessi
+                       aria-label={`${expanded ? 'Collapse' : 'Expand'} ${item.label}`}
+                       aria-expanded={expanded}
+                       onClick={() => setOpenGroups((g) => ({ ...g, [item.label]: !expanded }))}
+-                      className="mr-1.5 flex h-8 w-8 items-center justify-center rounded-lg text-ink-400 transition-colors hover:bg-white hover:text-brand-700"
++                      className="mr-1.5 flex h-8 w-8 items-center justify-center rounded-lg text-white/55 transition-colors hover:bg-white/12 hover:text-white"
+                     >
+                       <ZIcon d={ZP.chevronDown} size={16} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
+                     </button>
+@@ -149,7 +148,7 @@ function Sidebar({ pathname, user, onNavigate }: { pathname: string; user: Sessi
+                     inert={!expanded}
+                   >
+                     <div className="min-h-0 overflow-hidden">
+-                    <ul className="mt-1 mb-1.5 ml-[26px] space-y-0.5 border-l border-hairline pl-3">
++                    <ul className="mt-1 mb-1.5 ml-[26px] space-y-0.5 border-l border-white/15 pl-3">
+                       {subs.map((s, i) => {
+                         const on = s.match(pathname)
+                         return (
+@@ -163,7 +162,7 @@ function Sidebar({ pathname, user, onNavigate }: { pathname: string; user: Sessi
+                               onClick={onNavigate}
+                               aria-current={on ? 'page' : undefined}
+                               className={`block rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
+-                                on ? 'bg-brand-50 text-brand-700' : 'text-ink-500 hover:bg-ice-100 hover:text-ink-900'
++                                on ? 'bg-white/14 text-white' : 'text-white/65 hover:bg-white/10 hover:text-white'
+                               }`}
+                             >
+                               {s.label}
+@@ -181,8 +180,15 @@ function Sidebar({ pathname, user, onNavigate }: { pathname: string; user: Sessi
+         </ul>
+       </nav>
+ 
+-      <SidebarLeaves className="pointer-events-none absolute -right-6 bottom-8 w-52 opacity-60" />
+-      <p className="relative z-10 px-5 pb-5 text-[11px] leading-snug text-ink-400">Internal tool. Client data is confidential.</p>
++      {/* a few rising bubbles, a quiet nod to the test tube */}
++      <svg aria-hidden className="pointer-events-none absolute right-0 bottom-10 w-44 opacity-70" viewBox="0 0 176 150" fill="none">
++        <circle cx="132" cy="120" r="14" fill="#14bfd2" fillOpacity=".12" stroke="#14bfd2" strokeOpacity=".35" />
++        <circle cx="96" cy="86" r="8" fill="#35b34a" fillOpacity=".14" stroke="#35b34a" strokeOpacity=".4" />
++        <circle cx="146" cy="70" r="5" fill="#14bfd2" fillOpacity=".16" stroke="#14bfd2" strokeOpacity=".4" />
++        <circle cx="118" cy="38" r="10" fill="#ffffff" fillOpacity=".05" stroke="#ffffff" strokeOpacity=".2" />
++        <circle cx="160" cy="18" r="3.5" fill="#35b34a" fillOpacity=".2" />
++      </svg>
++      <p className="relative z-10 px-5 pb-5 text-[11px] leading-snug text-white/50">Internal tool. Client data is confidential.</p>
+     </div>
+   )
+ }
+@@ -330,7 +336,7 @@ export function AppShell({ children }: { children: ReactNode }) {
+           </button>
+           <Link href="/dashboard" className="mr-1 max-[359px]:hidden lg:hidden" aria-label="Envirocare home">
+             <BrandEmblem size={30} className="sm:hidden" />
+-            <BrandLogo className="hidden w-[118px] sm:block" priority />
++            <BrandLogo className="hidden w-[196px] sm:block" />
+           </Link>
+ 
+           <form onSubmit={submitSearch} role="search" className="relative mx-auto hidden max-w-[460px] flex-1 sm:block lg:mx-0 lg:ml-2">
+@@ -350,7 +356,7 @@ export function AppShell({ children }: { children: ReactNode }) {
+               align="right"
+               ariaLabel="Create"
+               menuClassName="w-52 !rounded-xl !border-hairline !shadow-[var(--shadow-pop)]"
+-              className="mr-1 flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-brand-600 to-teal-600 px-4 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-px hover:shadow-[0_8px_18px_-8px_rgba(18,135,90,0.65)] active:scale-[0.97]"
++              className="mr-1 flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-brand-600 to-teal-600 px-4 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-px hover:shadow-[0_8px_18px_-8px_rgba(20,191,210,0.7)] active:scale-[0.97]"
+               label={
+                 <>
+                   <ZIcon d={ZP.plus} size={16} strokeWidth={2.4} /> <span className="hidden sm:inline">Create</span>
+diff --git a/src/components/brand/Logo.tsx b/src/components/brand/Logo.tsx
+index f646e99..aecf544 100644
+--- a/src/components/brand/Logo.tsx
++++ b/src/components/brand/Logo.tsx
+@@ -1,47 +1,155 @@
++import { useId } from 'react'
++
+ /**
+- * The official Envirocare Labs logo (files in /public/brand). The artwork has a pale surround, so
+- * it always sits on a white or near-white surface. On dark backgrounds use <LogoTile>.
++ * The Envirocare Labs logo, set inside a horizontal test tube.
++ *
++ * The original artwork is kept as it is: the round emblem (factory, trees, water, fish) and the
++ * "envirocare labs / Test with Trust" lettering are the real images cut from the original logo
++ * (public/brand/envirocare-emblem-420.png and envirocare-wordmark.png). Only the tube is new. It is
++ * a vector outline, so it stays smooth at any size. The emblem sits over the open end like a cap,
++ * the lettering runs inside the glass, and the closed end is fully rounded.
++ *
++ * Set the width (className="w-full", "w-[200px]" ...) and the height follows. The drawing has one
++ * fixed shape, so nothing is ever stretched.
++ *
++ * tone="dark"  (default): blue outline, for white and light surfaces.
++ * tone="light": pale outline, for the deep blue sidebar. The tube body stays white either way.
+  */
++export type LogoTone = 'dark' | 'light'
++
++// Everything below is in "source pixels" of the original logo, so the proportions are exact.
++const EMBLEM_R = 260 // emblem radius
++const TUBE_TOP = 65 // glass tube: top edge ...
++const TUBE_BOTTOM = 455 // ... and bottom edge
++const TUBE_START = 300 // hidden behind the emblem
++const TUBE_END = 2070 // right tip of the rounded end
++const TUBE_R = (TUBE_BOTTOM - TUBE_TOP) / 2 // 195: a full semicircle at the end
++const STRAIGHT_END = TUBE_END - TUBE_R
++
++const TUBE = `M${TUBE_START} ${TUBE_TOP} H${STRAIGHT_END} A${TUBE_R} ${TUBE_R} 0 0 1 ${STRAIGHT_END} ${TUBE_BOTTOM} H${TUBE_START} Z`
++const INSET = 18
++const TUBE_INNER = `M${TUBE_START} ${TUBE_TOP + INSET} H${STRAIGHT_END} A${TUBE_R - INSET} ${TUBE_R - INSET} 0 0 1 ${STRAIGHT_END} ${TUBE_BOTTOM - INSET} H${TUBE_START}`
++
++/** A gentle wave across the tube, closed along the bottom so it can be filled as liquid. */
++function wave(y: number, amp: number, period: number, x0 = 280, x1 = 2100): string {
++  let d = `M${x0} ${y} Q${x0 + period / 4} ${y - amp} ${x0 + period / 2} ${y}`
++  for (let x = x0 + period; x <= x1 + period; x += period / 2) d += ` T${x} ${y}`
++  return `${d} V${TUBE_BOTTOM + 40} H${x0} Z`
++}
++/** Graduation marks hanging from the upper wall, clear of the lettering (which starts at y = 132). */
++const TICKS = Array.from({ length: 15 }, (_, i) => {
++  const x = 650 + i * 90
++  const len = i % 2 === 0 ? 30 : 18
++  return `M${x} ${TUBE_TOP + INSET + 6} v${len}`
++}).join(' ')
++const WATER = wave(421, 9, 150)
++const LIQUID = wave(441, 7, 120, 330)
+ 
+-/** The full logo: emblem, name and "Test with Trust". Width follows the parent; height keeps the ratio. */
+-export function BrandLogo({ className = '', priority = false }: { className?: string; priority?: boolean }) {
++const OUTLINE = {
++  dark: { top: '#5f7cc8', bottom: '#1d3a88' },
++  light: { top: '#ffffff', bottom: '#b9d0f1' },
++} as const
++
++/** Ids must be unique per drawing, or two logos on one page would share (and break) each other's gradients. */
++function useSvgId(): string {
++  return useId().replace(/[^a-zA-Z0-9]/g, '')
++}
++
++/** The full logo. Width follows the parent; the height keeps the ratio. */
++export function BrandLogo({
++  className = '',
++  tone = 'dark',
++}: {
++  className?: string
++  tone?: LogoTone
++  /** Kept so existing callers still compile. The tube logo is one fixed shape. */
++  compact?: boolean
++  priority?: boolean
++}) {
++  const uid = useSvgId()
++  const o = OUTLINE[tone]
+   return (
+-    // eslint-disable-next-line @next/next/no-img-element
+-    <img
+-      src="/brand/envirocare-logo.png"
+-      alt="Envirocare Labs. Test with Trust."
+-      width={1100}
+-      height={298}
+-      decoding="async"
+-      loading={priority ? 'eager' : 'lazy'}
+-      draggable={false}
+-      className={`h-auto select-none ${className}`}
+-    />
++    <svg
++      viewBox="-14 -14 2098 548"
++      // Fallback size only: if the stylesheet ever fails to load, the logo stays a sensible size instead of
++      // stretching across the page. Any width class (w-full, w-[196px] ...) overrides this attribute.
++      width={420}
++      role="img"
++      aria-label="Envirocare Labs. Test with Trust."
++      className={`block h-auto select-none ${className}`}
++    >
++      <title>Envirocare Labs. Test with Trust.</title>
++      <defs>
++        <linearGradient id={`${uid}o`} x1="0" y1="0" x2="0" y2="1">
++          <stop offset="0" stopColor={o.top} />
++          <stop offset="1" stopColor={o.bottom} />
++        </linearGradient>
++        <linearGradient id={`${uid}f`} x1="0" y1="0" x2="0" y2="1">
++          <stop offset="0" stopColor="#ffffff" />
++          <stop offset=".62" stopColor="#fbfdff" />
++          <stop offset="1" stopColor="#e6eefa" />
++        </linearGradient>
++        <linearGradient id={`${uid}w`} x1="0" y1="0" x2="0" y2="1">
++          <stop offset="0" stopColor="#b4e0f7" />
++          <stop offset="1" stopColor="#6fc0ea" />
++        </linearGradient>
++        <linearGradient id={`${uid}g`} x1="0" y1="0" x2="0" y2="1">
++          <stop offset="0" stopColor="#6cc04a" />
++          <stop offset="1" stopColor="#3f9d49" />
++        </linearGradient>
++        <clipPath id={`${uid}c`}>
++          <path d={TUBE} />
++        </clipPath>
++      </defs>
++
++      {/* glass body */}
++      <path d={TUBE} fill={`url(#${uid}f)`} />
++
++      {/* a thin line of liquid along the bottom: water-blue over fresh green */}
++      <g clipPath={`url(#${uid}c)`}>
++        <path d={WATER} fill={`url(#${uid}w)`} />
++        <path d={LIQUID} fill={`url(#${uid}g)`} />
++      </g>
++
++      {/* glass wall, and graduation marks along the upper wall: long and short, like real lab glass */}
++      <path d={TUBE_INNER} fill="none" stroke="#2a4a9a" strokeOpacity=".16" strokeWidth="4" />
++      <path d={TICKS} stroke="#2a4a9a" strokeOpacity=".38" strokeWidth="5" strokeLinecap="round" />
++
++      {/* the original lettering: "envirocare labs" and "Test with Trust" */}
++      <image href="/brand/envirocare-wordmark.png" x="551" y="103" width="1460" height="310" preserveAspectRatio="xMidYMid meet" />
++
++      {/* tube outline */}
++      <path d={TUBE} fill="none" stroke={`url(#${uid}o)`} strokeWidth="16" strokeLinejoin="round" />
++
++      {/* the original emblem, over the open end like a cap, with a matching rim */}
++      <circle cx={EMBLEM_R} cy={EMBLEM_R} r={EMBLEM_R + 4} fill="#fff" stroke={`url(#${uid}o)`} strokeWidth="14" />
++      <image href="/brand/envirocare-emblem-420.png" x={-20} y={-19.5} width="560" height="560" preserveAspectRatio="xMidYMid meet" />
++    </svg>
+   )
+ }
+ 
+ /** Just the round emblem, for tight spaces (phone header, small badges). */
+-export function BrandEmblem({ size = 32, className = '' }: { size?: number; className?: string }) {
++export function BrandEmblem({ size = 32, className = '' }: { size?: number; className?: string; tone?: LogoTone }) {
+   return (
+     // eslint-disable-next-line @next/next/no-img-element
+     <img
+-      src="/brand/envirocare-emblem.png"
++      src="/brand/envirocare-emblem-420.png"
+       alt="Envirocare Labs"
+       width={size}
+       height={size}
+       decoding="async"
+       draggable={false}
+-      className={`select-none ${className}`}
++      className={`shrink-0 select-none ${className}`}
+       style={{ width: size, height: size }}
+     />
+   )
+ }
+ 
+-/** The full logo on a white rounded tile, for dark backgrounds such as the green sidebar. */
++/** The logo with a soft shadow, for sign-in pages and other places that sit on a tinted background. */
+ export function LogoTile({ className = '' }: { className?: string }) {
+   return (
+-    <span className={`block rounded-2xl bg-white px-3 py-2.5 shadow-[0_6px_18px_-8px_rgba(0,0,0,0.5)] ${className}`}>
+-      <BrandLogo className="w-full" priority />
++    <span className={`block ${className}`}>
++      <BrandLogo className="w-full drop-shadow-[0_10px_16px_rgba(10,42,92,0.22)]" />
+     </span>
+   )
+ }
+diff --git a/src/components/charts/Charts.tsx b/src/components/charts/Charts.tsx
+index d6a0add..c632e69 100644
+--- a/src/components/charts/Charts.tsx
++++ b/src/components/charts/Charts.tsx
+@@ -3,18 +3,18 @@
+ import { useId, useRef, useState, type ReactNode } from 'react'
+ 
+ /*
+- * Chart colours: slots 1-4 of the validated categorical palette (checked with the dataviz
+- * validator: lightness, chroma, colour-blind separation and contrast all pass on white).
++ * Chart colours: the brand palette (fresh green, lab blue, aqua) plus amber for warnings.
++ * These were picked to match the logo and have NOT been re-run through the dataviz validator.
+  * Identity is never colour alone: every chart has a legend, hover values and a table view.
+  */
+ export const C = {
+-  green: '#0f9d58',
+-  blue: '#2563eb',
++  green: '#2fae45',
++  blue: '#1560c4',
+   amber: '#e07a1f',
+-  violet: '#7c4dbc',
+-  grid: '#e3ece8',
+-  axis: '#61736b',
+-  track: '#e8f0ed',
++  violet: '#14b5c9',
++  grid: '#e3ebf4',
++  axis: '#5f6f89',
++  track: '#e6eef7',
+ } as const
+ 
+ export interface Series {
+@@ -213,8 +213,8 @@ export function LineChart({
+                 }`}
+               >
+                 <svg width="20" height="10" aria-hidden>
+-                  <line x1="0" y1="5" x2="20" y2="5" stroke={on ? s.color : '#b7c5bf'} strokeWidth="2.5" strokeLinecap="round" />
+-                  <circle cx="10" cy="5" r="3.5" fill={on ? s.color : '#b7c5bf'} stroke="#fff" strokeWidth="1.5" />
++                  <line x1="0" y1="5" x2="20" y2="5" stroke={on ? s.color : '#b4c2d6'} strokeWidth="2.5" strokeLinecap="round" />
++                  <circle cx="10" cy="5" r="3.5" fill={on ? s.color : '#b4c2d6'} stroke="#fff" strokeWidth="1.5" />
+                 </svg>
+                 {s.label}
+               </button>
+@@ -365,7 +365,7 @@ export function GroupedBars({
+           const gx = m.l + slot * ci + (slot - groupW) / 2
+           return (
+             <g key={c + ci} onMouseEnter={() => setHover(ci)} onMouseLeave={() => setHover(null)}>
+-              <rect x={m.l + slot * ci} y={m.t} width={slot} height={plotH} fill={hover === ci ? '#f1f7f4' : 'transparent'} />
++              <rect x={m.l + slot * ci} y={m.t} width={slot} height={plotH} fill={hover === ci ? '#eef4fb' : 'transparent'} />
+               {series.map((s, si) => {
+                 const v = s.values[ci]
+                 if (v == null) return null
+diff --git a/src/components/library/AssetLibrary.tsx b/src/components/library/AssetLibrary.tsx
+index 3f97da0..5cb6bec 100644
+--- a/src/components/library/AssetLibrary.tsx
++++ b/src/components/library/AssetLibrary.tsx
+@@ -62,7 +62,7 @@ const EXT_TONE: Record<string, string> = {
+   csv: 'bg-leaf-100 text-leaf-700',
+   ppt: 'bg-amber-100 text-amber-800',
+   pptx: 'bg-amber-100 text-amber-800',
+-  zip: 'bg-violet-100 text-violet-800',
++  zip: 'bg-brand-100 text-brand-700',
+ }
+ 
+ function FileBadge({ filename, big = false }: { filename: string; big?: boolean }) {
+@@ -302,7 +302,7 @@ export function AssetLibrary({ kind }: { kind: AssetKind }) {
+       aria-label={`Select ${a.name}`}
+       checked={selected.has(a.id)}
+       onChange={() => toggle(a.id)}
+-      className={`h-4 w-4 cursor-pointer accent-[#0d6e4a] ${className}`}
++      className={`h-4 w-4 cursor-pointer accent-brand-700 ${className}`}
+     />
+   )
+ 
+@@ -451,7 +451,7 @@ export function AssetLibrary({ kind }: { kind: AssetKind }) {
+       ) : (
+         <div className="card overflow-hidden">
+           <div className="hidden grid-cols-[28px_minmax(0,1fr)_110px_90px_120px_36px] items-center gap-3 border-b border-hairline bg-ice-50 px-4 py-2.5 text-xs font-bold tracking-wide text-ink-500 uppercase md:grid">
+-            <input type="checkbox" aria-label="Select all shown" checked={allShownSelected} onChange={() => setSelected(allShownSelected ? new Set() : new Set(shown.map((a) => a.id)))} className="h-4 w-4 cursor-pointer accent-[#0d6e4a]" />
++            <input type="checkbox" aria-label="Select all shown" checked={allShownSelected} onChange={() => setSelected(allShownSelected ? new Set() : new Set(shown.map((a) => a.id)))} className="h-4 w-4 cursor-pointer accent-brand-700" />
+             <span>Name</span>
+             <span>Folder</span>
+             <span>Size</span>
+diff --git a/src/components/library/FilePicker.tsx b/src/components/library/FilePicker.tsx
+index 1edcb8c..6737a88 100644
+--- a/src/components/library/FilePicker.tsx
++++ b/src/components/library/FilePicker.tsx
+@@ -109,7 +109,7 @@ export function FilePicker({
+                     disabled={taken}
+                     checked={picked.has(a.id)}
+                     onChange={() => setPicked((s) => { const n = new Set(s); if (n.has(a.id)) n.delete(a.id); else n.add(a.id); return n })}
+-                    className="h-4 w-4 accent-[#0d6e4a]"
++                    className="h-4 w-4 accent-brand-700"
+                   />
+                   <span className="min-w-0 flex-1">
+                     <span className="block truncate text-sm font-semibold text-ink-900">{a.name}</span>
+diff --git a/src/components/library/FormEditor.tsx b/src/components/library/FormEditor.tsx
+index 4867822..c197119 100644
+--- a/src/components/library/FormEditor.tsx
++++ b/src/components/library/FormEditor.tsx
+@@ -121,7 +121,7 @@ export function FormEditor({
+                   )}
+                   <div className="mt-2 flex items-center gap-1">
+                     <label className="mr-auto inline-flex cursor-pointer items-center gap-2 text-sm text-ink-700">
+-                      <input type="checkbox" className="h-4 w-4 accent-[#0d6e4a]" checked={f.required} onChange={(e) => setField(f.id, { required: e.target.checked })} /> Required
++                      <input type="checkbox" className="h-4 w-4 accent-brand-700" checked={f.required} onChange={(e) => setField(f.id, { required: e.target.checked })} /> Required
+                     </label>
+                     <button type="button" aria-label={`Move field ${i + 1} up`} title="Move up" disabled={i === 0} onClick={() => moveField(i, -1)} className="flex h-8 w-8 items-center justify-center rounded-full text-ink-500 hover:bg-ice-100 disabled:opacity-30"><ZIcon d={ZP.arrowUp} size={15} /></button>
+                     <button type="button" aria-label={`Move field ${i + 1} down`} title="Move down" disabled={i === draft.fields.length - 1} onClick={() => moveField(i, 1)} className="flex h-8 w-8 items-center justify-center rounded-full text-ink-500 hover:bg-ice-100 disabled:opacity-30"><ZIcon d={ZP.arrowDown} size={15} /></button>
+@@ -149,8 +149,8 @@ export function FormEditor({
+               <Field label="Accent colour"><input type="color" className="h-10 w-full cursor-pointer" value={draft.style.accent} onChange={(e) => setStyle({ accent: e.target.value })} /></Field>
+               <Field label="Background"><input type="color" className="h-10 w-full cursor-pointer" value={draft.style.background} onChange={(e) => setStyle({ background: e.target.value })} /></Field>
+               <Field label="Text colour"><input type="color" className="h-10 w-full cursor-pointer" value={draft.style.textColor} onChange={(e) => setStyle({ textColor: e.target.value })} /></Field>
+-              <Field label={`Corner roundness (${draft.style.radius}px)`}><input type="range" min={0} max={24} className="w-full accent-[#0d6e4a]" value={draft.style.radius} onChange={(e) => setStyle({ radius: Number(e.target.value) })} /></Field>
+-              <Field label={`Width (${draft.style.width}px)`}><input type="range" min={280} max={720} step={10} className="w-full accent-[#0d6e4a]" value={draft.style.width} onChange={(e) => setStyle({ width: Number(e.target.value) })} /></Field>
++              <Field label={`Corner roundness (${draft.style.radius}px)`}><input type="range" min={0} max={24} className="w-full accent-brand-700" value={draft.style.radius} onChange={(e) => setStyle({ radius: Number(e.target.value) })} /></Field>
++              <Field label={`Width (${draft.style.width}px)`}><input type="range" min={280} max={720} step={10} className="w-full accent-brand-700" value={draft.style.width} onChange={(e) => setStyle({ width: Number(e.target.value) })} /></Field>
+               <Field label="Font">
+                 <select className={inputClass} value={draft.style.font} onChange={(e) => setStyle({ font: e.target.value as 'sans' | 'serif' })}>
+                   <option value="sans">Arial (clean)</option>
+diff --git a/src/components/login/LoginShell.tsx b/src/components/login/LoginShell.tsx
+index 773e53f..c74eef3 100644
+--- a/src/components/login/LoginShell.tsx
++++ b/src/components/login/LoginShell.tsx
+@@ -40,10 +40,10 @@ export function UserLoginShell({ error, errorText, missing, children }: ShellPro
+       <Forest className="pointer-events-none absolute inset-x-0 bottom-0 h-44 w-full sm:h-60" />
+ 
+       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-md flex-col items-center justify-center px-5 pt-16 pb-40 sm:pb-52">
+-        <LogoTile className="w-[min(20rem,82vw)] shadow-[0_10px_30px_-14px_rgba(10,59,43,0.35)]" />
++        <LogoTile className="w-[min(26rem,90vw)]" />
+         <p className="mt-3 text-xs font-medium tracking-[0.18em] text-forest-700 uppercase">Email Campaigns</p>
+ 
+-        <div className="mt-8 w-full rounded-2xl border border-ice-200 bg-white/90 p-6 shadow-[0_10px_40px_-12px_rgba(10,59,43,0.28)] backdrop-blur sm:p-8">
++        <div className="mt-8 w-full rounded-2xl border border-ice-200 bg-white/90 p-6 shadow-[0_10px_40px_-12px_rgba(6,26,61,0.28)] backdrop-blur sm:p-8">
+           <h1 className="font-serif text-2xl text-forest-900">Welcome back</h1>
+           <p className="mt-1.5 mb-6 text-sm text-ink-500">
+             Sign in with the email and password given to you by the administrator.
+@@ -78,7 +78,7 @@ export function AdminLoginShell({ error, errorText, missing, children }: ShellPr
+         <Forest className="pointer-events-none absolute inset-x-0 bottom-0 h-32 w-full lg:h-64" />
+ 
+         <div className="relative z-10">
+-          <LogoTile className="w-[min(19rem,80vw)]" />
++          <LogoTile className="w-[min(25rem,90vw)]" />
+           <p className="mt-3 text-xs font-medium tracking-[0.18em] text-brand-700 uppercase">Email Campaigns</p>
+         </div>
+ 
+@@ -113,7 +113,7 @@ export function AdminLoginShell({ error, errorText, missing, children }: ShellPr
+ 
+       <main className="relative z-10 -mt-20 flex items-start justify-center px-4 pb-10 sm:px-8 lg:mt-0 lg:items-center lg:px-14 lg:py-14">
+         <Sprig className="pointer-events-none absolute right-0 bottom-0 hidden w-40 opacity-30 lg:block" />
+-        <div className="relative w-full max-w-md rounded-xl border border-hairline bg-white p-6 shadow-[0_12px_40px_-16px_rgba(23,51,25,0.45)] sm:p-8">
++        <div className="relative w-full max-w-md rounded-xl border border-hairline bg-white p-6 shadow-[0_12px_40px_-16px_rgba(6,26,61,0.4)] sm:p-8">
+           <div className="flex items-center gap-3">
+             <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-forest-900 text-forest-100">
+               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="icon-float" aria-hidden="true">
+diff --git a/src/components/login/NatureArt.tsx b/src/components/login/NatureArt.tsx
+index 724c196..c75056b 100644
+--- a/src/components/login/NatureArt.tsx
++++ b/src/components/login/NatureArt.tsx
+@@ -30,8 +30,8 @@ export function Sprig({
+   tone?: 'light' | 'dark'
+   flip?: boolean
+ }) {
+-  const a = tone === 'light' ? '#64aa53' : '#7fb26e'
+-  const b = tone === 'light' ? '#4a8a3c' : '#9fc791'
++  const a = tone === 'light' ? '#3dc04c' : '#5dc369'
++  const b = tone === 'light' ? '#299d36' : '#84d58d'
+   const stem = tone === 'light' ? '#8a6b4a' : '#b9a27f'
+   return (
+     <svg
+@@ -59,7 +59,7 @@ export function Sprig({
+ 
+ /** A loose cluster of broad leaves, for a top corner. */
+ export function LeafCluster({ className, tone = 'light' }: { className?: string; tone?: 'light' | 'dark' }) {
+-  const fills = tone === 'light' ? ['#c3dcba', '#9fc791', '#7fb26e', '#e0eedb'] : ['#2d5a2c', '#356b2e', '#264f24', '#3f7a37']
++  const fills = tone === 'light' ? ['#b2e5b7', '#84d58d', '#5dc369', '#d6f3da'] : ['#216629', '#1f7a29', '#195a21', '#268b32']
+   return (
+     <svg viewBox="0 0 300 260" className={className} aria-hidden="true" focusable="false">
+       <g className="leaf-sway leaf-sway-slow">
+@@ -117,8 +117,8 @@ const HILL_FRONT = `M0 ${GROUND} L0 212 C220 196 420 224 640 206 S1000 192 1200
+ /** Layered forest and hills along the bottom edge. `dark` is for use on the deep green panel. */
+ export function Forest({ className, dark = false }: { className?: string; dark?: boolean }) {
+   const c = dark
+-    ? { back: '#1f4423', mid: '#2a5a2d', front: '#356b2e', hillB: '#1b3d20', hillF: '#245027' }
+-    : { back: '#d4e8cc', mid: '#b4d6a8', front: '#8fc17f', hillB: '#c8e1be', hillF: '#a5cd97' }
++    ? { back: '#164d1c', mid: '#1e6626', front: '#1f7a29', hillB: '#124618', hillF: '#195b21' }
++    : { back: '#c5efca', mid: '#9ce2a5', front: '#6fd27a', hillB: '#b5eabb', hillF: '#89db93' }
+   return (
+     <svg
+       viewBox={`0 0 1200 ${GROUND}`}
+diff --git a/src/components/reports/Charts.tsx b/src/components/reports/Charts.tsx
+index 2c6e0f3..4b46015 100644
+--- a/src/components/reports/Charts.tsx
++++ b/src/components/reports/Charts.tsx
+@@ -3,13 +3,12 @@
+ import { useState } from 'react'
+ 
+ /*
+- * Chart colours: two categorical slots from the validated default palette
+- * (blue #257de0, orange #f47230; adjacent CVD separation passes). Orange is
+- * under 3:1 contrast on white, so every series is also labelled directly,
+- * differs in mark shape (bars vs line), and has a table view.
++ * Chart colours: fresh green (BLUE, kept as a name) and lab blue (ORANGE, kept as a name),
++ * from the brand palette. They have NOT been re-run through the dataviz validator.
++ * Every series is also labelled directly, differs in mark shape (bars vs line), and has a table view.
+  */
+-const BLUE = '#0f9d58'
+-const ORANGE = '#2563eb'
++const BLUE = '#2fae45'
++const ORANGE = '#1560c4'
+ const GRID = '#dfe3ec'
+ const INK = '#6b7280'
+ 
+diff --git a/src/components/ui.tsx b/src/components/ui.tsx
+index 4283258..e81b0a6 100644
+--- a/src/components/ui.tsx
++++ b/src/components/ui.tsx
+@@ -58,11 +58,11 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'
+ 
+ const BUTTON_STYLES: Record<ButtonVariant, string> = {
+   primary:
+-    'bg-gradient-to-r from-brand-600 to-teal-600 text-white shadow-sm hover:from-brand-700 hover:to-teal-600 hover:shadow-[0_8px_18px_-8px_rgba(18,135,90,0.65)] disabled:opacity-45',
++    'bg-gradient-to-r from-brand-600 to-teal-600 text-white shadow-sm hover:from-brand-700 hover:to-teal-600 hover:shadow-[0_8px_18px_-8px_rgba(20,191,210,0.7)] disabled:opacity-45',
+   secondary: 'border border-brand-600/50 text-brand-700 bg-white hover:bg-brand-50 disabled:opacity-40',
+   ghost: 'text-ink-500 hover:bg-ice-100 hover:text-ink-900 disabled:opacity-40',
+   danger: 'bg-red-700 text-white hover:bg-red-800 disabled:bg-red-700/40',
+-  success: 'bg-leaf-600 text-white hover:bg-leaf-700 disabled:bg-leaf-600/40',
++  success: 'bg-leaf-700 text-white hover:bg-[#186a29] disabled:bg-leaf-700/40',
+ }
+ 
+ export const buttonClass = (variant: ButtonVariant = 'primary', extra = '') =>
+@@ -100,7 +100,7 @@ export function Field({
+ }
+ 
+ export const inputClass =
+-  'w-full rounded-xl border border-hairline bg-white px-3.5 py-2 text-sm text-ink-900 transition-[border-color,box-shadow] duration-200 placeholder:text-ink-400 hover:border-zc-line focus:border-brand-600 focus:shadow-[0_0_0_3px_rgba(18,135,90,0.14)]'
++  'w-full rounded-xl border border-hairline bg-white px-3.5 py-2 text-sm text-ink-900 transition-[border-color,box-shadow] duration-200 placeholder:text-ink-400 hover:border-zc-line focus:border-brand-600 focus:shadow-[0_0_0_3px_rgba(21,96,196,0.16)]'
+ 
+ export function Alert({
+   tone = 'info',
+@@ -150,7 +150,7 @@ const PILL: Record<PillTone, string> = {
+   amber: 'bg-amber-100 text-amber-800',
+   red: 'bg-red-100 text-red-800',
+   grey: 'bg-hairline text-ink-700',
+-  violet: 'bg-violet-100 text-violet-800',
++  violet: 'bg-brand-100 text-brand-700',
+ }
+ export function Pill({ tone = 'grey', children }: { tone?: PillTone; children: ReactNode }) {
+   return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${PILL[tone]}`}>{children}</span>

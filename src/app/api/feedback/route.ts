@@ -8,7 +8,9 @@ import { getUser } from '@/lib/users'
 
 export const runtime = 'nodejs'
 
-export const FEEDBACK_KINDS = ['suggestion', 'problem', 'question', 'other'] as const
+// Not exported: a Next.js route file may only export request handlers and route config,
+// and "next build" rejects anything else (dev mode does not check this).
+const FEEDBACK_KINDS = ['suggestion', 'problem', 'question', 'other'] as const
 
 interface FeedbackDoc {
   id: string
