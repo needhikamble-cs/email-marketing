@@ -1,14 +1,14 @@
 module.exports = {
   apps: [{
-    name: "envirocare-crm",
+    name: "email-marketing",
     script: "node_modules/next/dist/bin/next",
-    args: "start -p 7767",
+    args: "start -p 4040",
     cwd: "./",
     instances: 1,
     exec_mode: "fork",
     env: {
       NODE_ENV: "production",
-      PORT: 7767
+      PORT:4040
     }
   }]
 }

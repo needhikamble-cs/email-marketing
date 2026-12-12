@@ -6,7 +6,7 @@ echo Deploying Envirocare CRM
 
 echo ========================================
  
-cd "D:\Application Files\envirocare-crm"
+cd "D:\Application Files\email-marketing"
  
 echo.
 
@@ -46,7 +46,7 @@ echo.
 
 echo [5/6] Restarting application with PM2...
 
-pm2 restart envirocare-crm
+pm2 restart email-marketing
  
 echo.
 
@@ -54,7 +54,7 @@ echo [6/6] Checking application status...
 
 pm2 status
 
-pm2 logs envirocare-crm --lines 10
+pm2 logs  email-marketing  --lines 10
  
 echo.
 
